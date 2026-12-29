@@ -1,0 +1,6 @@
+timeout: 60s
+tags:
+  # Needs the local backend. Run with: flutter test --tags backend --run-skipped
+  backend:
+    skip: "needs the local backend"
+    timeout: 3x

@@ -1,0 +1,11 @@
+include: package:flutter_lints/flutter.yaml
+analyzer:
+  exclude: ["**/*.g.dart", "**/l10n/lib/src/**"]
+  language:
+    strict-casts: true
+linter:
+  rules:
+    - avoid_print
+    - unawaited_futures
+    - prefer_single_quotes
+    - directives_ordering

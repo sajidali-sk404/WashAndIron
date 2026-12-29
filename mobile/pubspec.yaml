@@ -1,0 +1,10 @@
+name: wash_and_iron_mobile
+publish_to: none
+environment:
+  sdk: ^3.13.0
+workspace:
+  - apps/customer
+  - apps/rider
+  - packages/core
+  - packages/design
+  - packages/l10n

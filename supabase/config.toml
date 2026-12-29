@@ -1,0 +1,105 @@
+project_id = "wash-and-iron"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = true
+
+[studio]
+enabled = true
+port = 54323
+
+[storage]
+enabled = true
+file_size_limit = "5MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback**", "com.washandiron.customer://sign-in"]
+jwt_expiry = 3600
+enable_signup = true
+enable_anonymous_sign_ins = false
+# Asymmetric keys, needed by Edge Functions. Generate with:
+#   npx supabase gen signing-key --algorithm ES256
+# The file is git-ignored.
+signing_keys_path = "./signing_keys.json"
+
+[auth.email]
+enable_signup = false
+
+# Needs a Google Cloud OAuth client. Set the two variables, then enable it.
+[auth.external.google]
+enabled = false
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_SECRET)"
+
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+
+# Invented numbers that sign in without sending an SMS. Local only.
+[auth.sms.test_otp]
+966500000001 = "123456"
+966500000002 = "123456"
+966500000003 = "123456"
+966500000004 = "123456"
+966500000005 = "123456"
+966500000101 = "123456"
+966500000102 = "123456"
+966500000103 = "123456"
+966500000104 = "123456"
+966500000105 = "123456"
+966500000106 = "123456"
+
+[auth.hook.send_sms]
+enabled = true
+uri = "http://host.docker.internal:54321/functions/v1/send-sms-hook"
+secrets = "env(SEND_SMS_HOOK_SECRET)"
+
+# Per network address limits. send-sms-hook also limits per phone number.
+[auth.rate_limit]
+sms_sent = 30
+sign_in_sign_ups = 30
+token_verifications = 30
+
+[edge_runtime]
+enabled = true
+
+[functions.send-sms-hook]
+verify_jwt = false
+
+[functions.places]
+verify_jwt = false
+
+[functions.create-payment]
+verify_jwt = false
+
+[functions.verify-payment]
+verify_jwt = false
+
+[functions.moyasar-webhook]
+verify_jwt = false
+
+[functions.staff-admin]
+verify_jwt = false
+
+[functions.process-outbox]
+verify_jwt = false
+
+[functions.retention-job]
+verify_jwt = false

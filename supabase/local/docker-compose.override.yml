@@ -1,0 +1,53 @@
+services:
+  db:
+    # The first start creates the database, which is slow on a laptop.
+    healthcheck: { retries: 60 }
+    ports: ["127.0.0.1:54322:5432"]
+    volumes:
+      - wi-db-data:/var/lib/postgresql/data
+  api-gw:
+    ports: !override ["127.0.0.1:54321:8000"]
+  auth:
+    environment:
+      GOTRUE_JWT_KEYS: ${JWT_KEYS}
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "true"
+      # Phone or Google only: no passwords and no email links.
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "false"
+      GOTRUE_URI_ALLOW_LIST: http://localhost:3000/auth/callback**,com.washandiron.customer://sign-in
+      # Set these three in .env after creating a Google OAuth client.
+      GOTRUE_EXTERNAL_GOOGLE_ENABLED: ${GOOGLE_ENABLED:-false}
+      GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_GOOGLE_SECRET: ${GOOGLE_SECRET:-}
+      GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: http://localhost:54321/auth/v1/callback
+      GOTRUE_SMS_AUTOCONFIRM: "false"
+      GOTRUE_SMS_TEST_OTP: "966500000001:123456,966500000002:123456,966500000003:123456,966500000004:123456,966500000005:123456,966500000101:123456,966500000102:123456,966500000103:123456,966500000104:123456,966500000105:123456,966500000106:123456"
+      GOTRUE_SMS_OTP_EXP: "300"
+      GOTRUE_SMS_MAX_FREQUENCY: 1s
+      GOTRUE_RATE_LIMIT_SMS_SENT: "1000"
+      GOTRUE_HOOK_SEND_SMS_ENABLED: "true"
+      GOTRUE_HOOK_SEND_SMS_URI: http://host.docker.internal:54321/functions/v1/send-sms-hook
+      GOTRUE_HOOK_SEND_SMS_SECRETS: ${TEST_HOOK_SECRET}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+  rest:
+    environment:
+      PGRST_DB_SCHEMAS: public
+  storage:
+    # Its first start prepares its tables, which is slow on a laptop.
+    healthcheck: { retries: 30 }
+    environment:
+      JWT_JWKS: ${JWT_JWKS}
+  realtime:
+    environment:
+      API_JWT_JWKS: ${JWT_JWKS}
+  functions:
+    environment:
+      SUPABASE_JWKS: ${JWT_JWKS}
+      SEND_SMS_HOOK_SECRET: ${TEST_HOOK_SECRET}
+      SMS_PROVIDER: fake
+      PUSH_PROVIDER: fake
+      INVOICE_PROVIDER: fake
+      PAYMENT_PROVIDER: fake
+      PLACES_PROVIDER: ${PLACES_PROVIDER:-photon}
+      MOYASAR_WEBHOOK_SECRET: test-webhook-secret
+volumes:
+  wi-db-data:

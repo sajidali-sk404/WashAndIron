@@ -1,0 +1,389 @@
+{
+  "@@locale": "ar",
+  "appName": "غسيل وكوي",
+  "riderAppName": "غسيل وكوي للمندوب",
+  "tabHome": "الرئيسية",
+  "tabBasket": "السلة",
+  "tabOrders": "طلباتي",
+  "tabAccount": "حسابي",
+  "heroTitle": "نغسل ونكوي وأنت مرتاح",
+  "heroPhoto": "صورة لكل قطعة قبل التنظيف",
+  "heroApprove": "أنت توافق على القائمة والسعر",
+  "heroNoClean": "لا ننظف شيئا قبل موافقتك",
+  "startOrder": "اطلب استلام الحين",
+  "services": "خدماتنا",
+  "popularItems": "القطع والأسعار",
+  "pricesNote": "الأسعار تشمل الضريبة. الاستلام والتسليم: {fee}",
+  "@pricesNote": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "turnaround": "جاهز خلال {hours} ساعة",
+  "@turnaround": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "fromPrice": "من {price}",
+  "@fromPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "openOrder": "افتح طلبي",
+  "orderInProgress": "طلبك قيد التنفيذ",
+  "needsApproval": "راجع قطعك ووافق عليها",
+  "needsDecision": "قطعة تحتاج قرارك",
+  "chooseService": "اختر الخدمة",
+  "addItems": "أضف قطعك",
+  "estimateNote": "هذا تقدير. تدفع فقط مقابل ما توافق عليه بعد الاستلام.",
+  "notOffered": "غير متاح",
+  "subtotal": "القطع",
+  "deliveryFee": "الاستلام والتسليم",
+  "total": "الإجمالي",
+  "estimatedTotal": "الإجمالي التقديري",
+  "includesVat": "يشمل ضريبة القيمة المضافة 15%",
+  "bookOrder": "احجز الطلب",
+  "basketEmpty": "سلتك فارغة. أضف قطعة واحدة على الأقل.",
+  "increase": "إضافة {item}",
+  "@increase": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "decrease": "إنقاص {item}",
+  "@decrease": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "signInTitle": "سجل الدخول أو أنشئ حسابا",
+  "signInHint": "أدخل رقم جوالك. نرسل لك رمزا، ولا تحتاج كلمة مرور.",
+  "mobileNumber": "رقم الجوال",
+  "sendCode": "أرسل الرمز",
+  "invalidPhone": "أدخل رقم جوال سعودي يبدأ بـ 05.",
+  "enterCode": "أدخل الرمز",
+  "codeSentTo": "أرسل إلى",
+  "codeLabel": "الرمز من 6 أرقام",
+  "continueAction": "متابعة",
+  "changeNumber": "تغيير الرقم",
+  "resendCode": "أرسل رمزا جديدا",
+  "nameTitle": "أهلا بك. ما اسمك؟",
+  "nameHint": "مرة واحدة فقط، ليعرف المندوب اسم صاحب الطلب.",
+  "name": "الاسم",
+  "nameRequired": "أدخل اسمك.",
+  "createAccount": "إنشاء الحساب",
+  "notNow": "ليس الآن",
+  "basketKept": "سلتك محفوظة",
+  "whereTitle": "من أين نستلم الملابس؟",
+  "noAddresses": "أضف عنوانك الأول للمتابعة.",
+  "addAddress": "إضافة عنوان",
+  "area": "المنطقة",
+  "label": "اسم العنوان، مثل المنزل",
+  "district": "الحي",
+  "street": "الشارع",
+  "building": "المبنى",
+  "addressNotes": "وصف الموقع (اختياري)",
+  "requiredField": "هذا الحقل مطلوب.",
+  "saveAddress": "حفظ العنوان",
+  "deleteAddress": "حذف العنوان",
+  "whenTitle": "متى يصل المندوب؟",
+  "noSlots": "لا توجد أوقات متاحة هذا الأسبوع. حاول لاحقا.",
+  "fewPlaces": "بقيت أماكن قليلة",
+  "reviewTitle": "راجع حجزك",
+  "howToPay": "كيف تريد الدفع؟",
+  "payCash": "نقدا عند التسليم",
+  "payCashHint": "ادفع للمندوب عند استلام ملابسك.",
+  "payOnline": "الدفع الإلكتروني",
+  "payOnlineHint": "ادفع بعد الموافقة على القطع.",
+  "noteForRider": "ملاحظة للمندوب (اختياري)",
+  "confirmBooking": "تأكيد الحجز",
+  "back": "رجوع",
+  "change": "تغيير",
+  "service": "الخدمة",
+  "address": "العنوان",
+  "pickupTime": "وقت الاستلام",
+  "bookedTitle": "تم حجز الاستلام",
+  "priceChanged": "تم تحديث الأسعار. راجع الإجمالي الجديد قبل الحجز.",
+  "pickAnotherTime": "حجز هذا الوقت للتو. اختر وقتا آخر.",
+  "ordersEmpty": "لا توجد لديك طلبات بعد.",
+  "ordersGuest": "سجل الدخول لمتابعة طلباتك.",
+  "accountGuest": "يمكنك رؤية الأسعار وتجهيز سلتك بدون حساب. سجل الدخول للحجز ومتابعة الطلبات وحفظ العناوين.",
+  "orderNumber": "طلب",
+  "progress": "مراحل الطلب",
+  "yourItems": "قطعك",
+  "orderAgain": "اطلب مرة أخرى",
+  "cancelOrder": "إلغاء الطلب",
+  "cancelQuestion": "هل تريد إلغاء هذا الطلب؟",
+  "keepOrder": "إبقاء الطلب",
+  "approveTitle": "هل هذه كل القطع؟",
+  "approveHint": "راجع كل صورة وحالتها وسعرها. لا يبدأ التنظيف إلا بعد تأكيدك.",
+  "youEstimated": "تقديرك",
+  "weCounted": "عددنا",
+  "confirmAll": "تأكيد كل القطع",
+  "somethingWrong": "يوجد خطأ",
+  "correctionHint": "أخبرنا بما يجب تصحيحه، مثل قطعة ناقصة أو خاطئة.",
+  "sendCorrection": "اطلب التصحيح",
+  "staleRevision": "تغيرت القائمة أثناء المراجعة. راجعها مرة أخرى.",
+  "approvedThanks": "تمت الموافقة. شكرا لك.",
+  "countedNoPhoto": "عد بدون صورة",
+  "photoUnavailable": "تعذر تحميل الصورة",
+  "openPhoto": "فتح صورة {item}",
+  "@openPhoto": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "close": "إغلاق",
+  "condGood": "حالة جيدة",
+  "condStain": "بقعة",
+  "condTear": "تمزق",
+  "condMissingButton": "زر ناقص",
+  "condFaded": "لون باهت",
+  "condWorn": "مستهلك",
+  "issueTitle": "نحتاج قرارك",
+  "issueStain": "وجدنا بقعة جديدة",
+  "issueTear": "وجدنا تمزقا",
+  "issueDamage": "وجدنا ضررا",
+  "issueMissing": "لم نجد هذه القطعة",
+  "issueOther": "وجدنا مشكلة",
+  "issueRest": "يستمر العمل على بقية الطلب.",
+  "cleanAnyway": "نظفوها على أي حال",
+  "continueWithout": "تابعوا الطلب",
+  "returnItem": "أعيدوها دون تنظيف",
+  "removeFromBill": "احذفوها من الفاتورة",
+  "returned": "مرتجعة",
+  "onHold": "موقوفة",
+  "payTitle": "الدفع",
+  "payNow": "ادفع {amount}",
+  "@payNow": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paid": "تم الدفع",
+  "dueOnDelivery": "ادفع {amount} للمندوب عند التسليم",
+  "@dueOnDelivery": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "refundPending": "مبلغ مسترد قيد التحويل: {amount}",
+  "@refundPending": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "refunded": "تم رد المبلغ: {amount}",
+  "@refunded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "testPayment": "دفع تجريبي. لا يخصم أي مبلغ.",
+  "codeTitle": "رمز التسليم",
+  "codeHint": "أعط الرمز للمندوب بعد استلام ملابسك فقط.",
+  "showCode": "اعرض رمز التسليم",
+  "newCode": "احصل على رمز جديد",
+  "reportProblem": "الإبلاغ عن مشكلة",
+  "complaintHint": "ماذا حدث؟ بلاغك مرتبط بصور القطع.",
+  "send": "إرسال",
+  "complaintSent": "وصلنا بلاغك وسنتواصل معك.",
+  "complaintReply": "رد المغسلة",
+  "language": "اللغة",
+  "otherLanguage": "English",
+  "savedAddresses": "العناوين المحفوظة",
+  "signOut": "تسجيل الخروج",
+  "deleteAccount": "حذف الحساب",
+  "deleteAccountQuestion": "هل تريد حذف حسابك؟",
+  "deleteAccountHint": "يمسح اسمك ورقمك وعناوينك، وتبقى سجلات الطلبات والفواتير بدونها. لا يمكن التراجع.",
+  "accountDeleted": "تم حذف حسابك.",
+  "retry": "حاول مرة أخرى",
+  "loading": "جاري التحميل",
+  "sBooked": "تم الحجز",
+  "sRiderAssigned": "تم تعيين المندوب",
+  "sItemizing": "تصوير القطع",
+  "sAwaiting": "بانتظار موافقتك",
+  "sConfirmed": "تمت الموافقة",
+  "sReceived": "في المغسلة",
+  "sProcessing": "التنظيف والكي",
+  "sReady": "جاهز",
+  "sOut": "في الطريق",
+  "sDelivered": "تم التسليم",
+  "sCancelled": "ملغي",
+  "sUnknown": "تم التحديث. يرجى تحديث التطبيق.",
+  "eNetwork": "لا يوجد اتصال. تحقق من الإنترنت وحاول مرة أخرى.",
+  "eGeneric": "حدث خطأ. حاول مرة أخرى.",
+  "eNotAllowed": "ليست لديك صلاحية لهذا الإجراء.",
+  "eInvalidStatus": "انتقل هذا الطلب إلى مرحلة أخرى. تم تحديثه.",
+  "eWrongOtp": "الرمز غير صحيح أو انتهت صلاحيته.",
+  "eRateLimited": "محاولات كثيرة. انتظر دقيقة.",
+  "eSlotFull": "هذا الوقت ممتلئ. اختر وقتا آخر.",
+  "eZone": "لا نخدم هذه المنطقة حاليا.",
+  "eItem": "إحدى القطع غير متاحة لهذه الخدمة.",
+  "eOpenOrders": "يمكنك حذف حسابك بعد انتهاء طلباتك المفتوحة.",
+  "eSession": "سجل الدخول مرة أخرى.",
+  "ePhotoMissing": "كل قطعة تحتاج صورة.",
+  "eStorageFull": "ذاكرة الجوال ممتلئة ولم تحفظ الصورة. وفر مساحة ثم صورها مرة أخرى.",
+  "eNothingDue": "لا يوجد مبلغ مستحق.",
+  "ePaymentRequired": "استلم المبلغ أولا.",
+  "eWrongCode": "الرمز غير مطابق. اطلب من العميل قراءته مرة أخرى.",
+  "eCodeNotIssued": "اطلب من العميل فتح رمز التسليم في التطبيق.",
+  "eTooManyAttempts": "رموز خاطئة كثيرة. اطلب من العميل رمزا جديدا.",
+  "ePaymentFailed": "لم تتم عملية الدفع. لم يتغير طلبك.",
+  "riderSignInTitle": "دخول المندوب",
+  "riderSignInHint": "استخدم الرقم الذي سجله المدير.",
+  "notRider": "هذا الحساب ليس حساب مندوب. راجع المدير.",
+  "myJobs": "مهامي",
+  "noJobs": "لا توجد مهام الآن. اسحب للتحديث.",
+  "pickup": "استلام",
+  "delivery": "توصيل",
+  "call": "اتصال",
+  "map": "الخريطة",
+  "cannotOpen": "لا يوجد تطبيق يفتح ذلك.",
+  "estimateLabel": "تقدير العميل",
+  "atDoorTitle": "كيف ستستلم الطلب؟",
+  "photographNow": "صور القطع الآن",
+  "sealedBags": "طلب كبير: اختم الأكياس",
+  "sealHint": "أدخل رقم كل ختم. تصور المغسلة القطع ويوافق العميل قبل التنظيف.",
+  "sealNumber": "رقم الختم",
+  "addSeal": "إضافة ختم",
+  "receiveBags": "استلام الأكياس",
+  "bagsReceived": "تم تسجيل الأكياس. أوصلها إلى المغسلة.",
+  "takePhoto": "التقط صورة",
+  "addItem": "إضافة قطعة",
+  "countNoPhoto": "عد بدون صورة",
+  "countHint": "للملابس الخاصة",
+  "itemType": "القطعة",
+  "condition": "الحالة",
+  "conditionNote": "ملاحظة (اختياري)",
+  "saveItem": "حفظ القطعة",
+  "retake": "إعادة التصوير",
+  "remove": "حذف",
+  "edit": "تعديل",
+  "usePhoto": "استخدم الصورة",
+  "cameraDenied": "اسمح باستخدام الكاميرا من إعدادات الجوال لتصوير القطع.",
+  "cameraUnavailable": "الكاميرا غير متاحة.",
+  "waitingUpload": "بانتظار الرفع",
+  "uploaded": "تم الرفع",
+  "uploadProblem": "مشكلة في الرفع",
+  "sendToCustomer": "أرسل للعميل",
+  "waitingCustomer": "بانتظار موافقة العميل",
+  "waitingCustomerHint": "ابق عند الباب إن أمكن. تتحدث هذه الشاشة تلقائيا.",
+  "fixList": "تعديل القائمة",
+  "customerAsked": "طلب العميل تصحيحا",
+  "fixDone": "تم التصحيح",
+  "customerApproved": "تمت الموافقة. اختم الكيس وأوصله إلى المغسلة.",
+  "startDelivery": "ابدأ التوصيل",
+  "notReadyYet": "ما زالت المغسلة تعمل على هذا الطلب.",
+  "collectCash": "استلم {amount} نقدا",
+  "@collectCash": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashReceived": "استلمت المبلغ",
+  "nothingToCollect": "تم الدفع. لا تستلم أي مبلغ.",
+  "customerCode": "رمز التسليم من العميل",
+  "completeDelivery": "إتمام التسليم",
+  "deliveryDone": "تم التسليم. أحسنت.",
+  "signOutBlocked": "انتظر حتى ترفع كل الصور قبل تسجيل الخروج.",
+  "discardQuestion": "هل تريد حذف هذه القطعة؟",
+  "photoSaved": "تم الحفظ في الجوال",
+  "seeAll": "عرض الكل",
+  "configMissing": "التطبيق غير مهيأ. شغله مع ملف الإعدادات.",
+  "more": "المزيد",
+  "invalidFields": "راجع الحقول المحددة.",
+  "itemCount": "{count, plural, =0{لا توجد قطع} =1{قطعة واحدة} =2{قطعتان} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photosWaiting": "{count, plural, =0{تم رفع كل شيء} =1{قطعة واحدة بانتظار الرفع} =2{قطعتان بانتظار الرفع} few{{count} قطع بانتظار الرفع} many{{count} قطعة بانتظار الرفع} other{{count} قطعة بانتظار الرفع}}",
+  "@photosWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quantity": "العدد",
+  "done": "تم",
+  "typeQuantity": "اكتب عدد {item}",
+  "@typeQuantity": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "addPhoneTitle": "أضف رقم جوالك",
+  "addPhoneHint": "يتصل المندوب بهذا الرقم. نرسل لك رمزاً لتأكيده.",
+  "continueGoogle": "المتابعة باستخدام Google",
+  "signInAnother": "سجل الدخول بطريقة أخرى",
+  "mapTitle": "حدد موقع الاستلام",
+  "mapSearch": "ابحث عن حي أو شارع أو معلم",
+  "search": "بحث",
+  "mapNothing": "لم نجد الموقع. جرب اسماً آخر أو حرك الخريطة.",
+  "mapDrag": "حرك الخريطة حتى يصبح الدبوس على باب موقعك.",
+  "myLocation": "استخدم موقعي",
+  "confirmPlace": "تأكيد الموقع",
+  "placeSet": "الموقع على الخريطة",
+  "mapLabel": "خريطة لتحديد الموقع",
+  "trackTitle": "تتبع طلبك",
+  "trackHint": "أدخل رقم الطلب ورقم الجوال المستخدم في الحجز.",
+  "trackNumber": "رقم الطلب",
+  "trackShow": "اعرض الطلب",
+  "trackApprove": "قطعك جاهزة للموافقة. سجل الدخول لرؤية الصور.",
+  "forBusiness": "للشركات",
+  "businessShort": "طلبات كبيرة باسم منشأتك",
+  "businessTitle": "خدمة غسيل للفنادق والعيادات والمطاعم والمكاتب",
+  "businessB1": "حتى 2000 قطعة من كل صنف",
+  "businessB2": "أكياس مختومة للكميات الكبيرة",
+  "businessB3": "نعد كل قطعة وتوافق عليها قبل التنظيف",
+  "businessStart": "ابدأ طلب منشأة",
+  "businessOrder": "طلب منشأة",
+  "backToPersonal": "العودة إلى الطلب الشخصي",
+  "businessDetails": "بيانات المنشأة",
+  "businessDetailsHint": "نحتاجها مرة واحدة، وننسخها على كل طلب.",
+  "businessName": "اسم المنشأة",
+  "businessCr": "رقم السجل التجاري أو الرقم الموحد",
+  "businessVat": "الرقم الضريبي (اختياري)",
+  "saveBusiness": "حفظ بيانات المنشأة",
+  "businessSaved": "حفظنا بيانات المنشأة.",
+  "eBusinessName": "أدخل اسم المنشأة.",
+  "eCr": "رقم السجل من 10 أرقام.",
+  "eVat": "الرقم الضريبي من 15 رقماً، يبدأ وينتهي بالرقم 3.",
+  "eOutsideArea": "لا نستلم من هذا الموقع حالياً. اختر موقعاً داخل منطقة محددة.",
+  "ePlaces": "البحث غير متاح الآن. حرك الخريطة إلى موقعك.",
+  "eLocation": "لم نتمكن من تحديد موقعك. اسمح بالموقع أو حرك الخريطة.",
+  "ePhoneTaken": "هذا الرقم مرتبط بحساب آخر. اختر «سجل الدخول بطريقة أخرى» واستخدم الرقم.",
+  "eOrderNotFound": "لا يوجد طلب بهذا الرقم والجوال.",
+  "eTries": "محاولات كثيرة. حاول بعد ساعة أو سجل الدخول."
+}

@@ -1,0 +1,9 @@
+.dart_tool/
+build/
+.idea/
+*.iml
+.flutter-plugins-dependencies
+env/dev.json
+apps/*/env/*.json
+!apps/*/env/dev.example.json
+**/test/**/failures/
