@@ -1,7 +1,6 @@
-import type { Database } from "./supabase/database.types";
+import type { IssueKind, OrderStatus } from "./types";
 
-export type OrderStatus = Database["public"]["Enums"]["order_status"];
-export type IssueKind = Database["public"]["Enums"]["issue_kind"];
+export type { IssueKind, OrderStatus };
 
 /** Codes stored in order_items.conditions. The rider app uses the same list. */
 export const conditionCodes = ["stain", "tear", "missing_button", "faded", "worn"] as const;

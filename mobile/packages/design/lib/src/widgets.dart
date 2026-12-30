@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'motion.dart';
 import 'theme.dart';
 
 extension BrandText on BuildContext {
@@ -38,18 +39,24 @@ class Panel extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final bool selected;
   @override
-  Widget build(BuildContext context) => Material(
-    color: selected ? Brand.soft : color,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(22),
-      side: selected
-          ? const BorderSide(color: Brand.blue, width: 2)
-          : BorderSide.none,
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(padding: padding, child: child),
+  Widget build(BuildContext context) => Pressable(
+    enabled: onTap != null,
+    child: Material(
+      color: selected ? Brand.soft : color,
+      elevation: color == Brand.white ? 2 : 0,
+      shadowColor: Brand.navy.withValues(alpha: 0.18),
+      animationDuration: const Duration(milliseconds: 220),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: selected
+            ? const BorderSide(color: Brand.blue, width: 2)
+            : BorderSide.none,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: padding, child: child),
+      ),
     ),
   );
 }
@@ -332,7 +339,7 @@ class _TextSheetState extends State<_TextSheet> {
 }
 
 /// Scrolling content with the main actions fixed at the bottom.
-class PageBody extends StatelessWidget {
+class PageBody extends StatefulWidget {
   const PageBody({
     required this.children,
     this.actions = const [],
@@ -343,20 +350,42 @@ class PageBody extends StatelessWidget {
   final List<Widget> actions;
   final Future<void> Function()? onRefresh;
   @override
+  State<PageBody> createState() => _PageBodyState();
+}
+
+class _PageBodyState extends State<PageBody> {
+  /// Set once the first screenful has arrived, so scrolling back stays still.
+  bool _entered = false;
+
+  @override
   Widget build(BuildContext context) {
+    final children = widget.children;
+    final actions = widget.actions;
+    final onRefresh = widget.onRefresh;
+    final first = children.length < 7 ? children.length : 7;
     final list = ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
       itemCount: children.length,
       separatorBuilder: (_, _) => const SizedBox(height: 14),
-      itemBuilder: (_, i) => children[i],
+      itemBuilder: (_, i) => Entrance(
+        // Keeps state with its child, without answering to the child's key.
+        key: switch (children[i].key) {
+          final key? => ValueKey<Key>(key),
+          null => null,
+        },
+        order: i < first ? i : 0,
+        enabled: !_entered && i < first,
+        onDone: i == first - 1 ? () => _entered = true : null,
+        child: children[i],
+      ),
     );
     return Column(
       children: [
         Expanded(
           child: onRefresh == null
               ? list
-              : RefreshIndicator(onRefresh: onRefresh!, child: list),
+              : RefreshIndicator(onRefresh: onRefresh, child: list),
         ),
         if (actions.isNotEmpty)
           SafeArea(
@@ -431,24 +460,26 @@ class EmptyState extends StatelessWidget {
   final IconData? icon;
   final Widget? action;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 12),
-    child: Column(
-      spacing: 16,
-      children: [
-        if (icon != null)
-          CircleAvatar(
-            radius: 40,
-            backgroundColor: Brand.soft,
-            child: Icon(icon, size: 38, color: Brand.blue),
+  Widget build(BuildContext context) => Entrance(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 12),
+      child: Column(
+        spacing: 16,
+        children: [
+          if (icon != null)
+            CircleAvatar(
+              radius: 40,
+              backgroundColor: Brand.soft,
+              child: Icon(icon, size: 38, color: Brand.blue),
+            ),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: context.text.bodyLarge,
           ),
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: context.text.bodyLarge,
-        ),
-        ?action,
-      ],
+          ?action,
+        ],
+      ),
     ),
   );
 }
@@ -493,7 +524,18 @@ class QuantityStepper extends StatelessWidget {
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
-              child: Text('$value', style: context.text.titleMedium),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                transitionBuilder: (child, t) => ScaleTransition(
+                  scale: t,
+                  child: FadeTransition(opacity: t, child: child),
+                ),
+                child: Text(
+                  '$value',
+                  key: ValueKey(value),
+                  style: context.text.titleMedium,
+                ),
+              ),
             ),
           ),
         ),

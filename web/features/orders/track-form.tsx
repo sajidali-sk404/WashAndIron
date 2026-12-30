@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Badge, Button, Card, Field, inputClass, Ltr, Notice, Row } from "@/components/ui";
 import { useAction } from "@/components/use-action";
+import { useHydrated } from "@/components/use-hydrated";
 import type { Dictionary } from "@/lib/dictionary";
 import { errorText } from "@/lib/errors";
 import { dateTime, day } from "@/lib/format";
@@ -16,6 +17,7 @@ export function TrackForm({ lang, t }: { lang: Locale; t: Pick<Dictionary, "trac
   const [order, setOrder] = useState<Tracked | null>(null);
   const { pending, code, run } = useAction();
   const { track } = t;
+  const hydrated = useHydrated();
   const steps = order ? stepsFor(order.capture_route) : [];
   const now = order ? steps.indexOf(order.status) : -1;
   return (
@@ -27,13 +29,13 @@ export function TrackForm({ lang, t }: { lang: Locale; t: Pick<Dictionary, "trac
           setOrder(result.ok ? result.data : null);
         }}>
           <Field label={track.number}>
-            <input className={inputClass} dir="ltr" placeholder="WI-1001" autoComplete="off" maxLength={20} value={number} onChange={(e) => setNumber(e.target.value)} />
+            <input className={inputClass} dir="ltr" placeholder="WI-1001" autoComplete="off" maxLength={20} disabled={!hydrated} value={number} onChange={(e) => setNumber(e.target.value)} />
           </Field>
           <Field label={t.auth.phone}>
-            <input className={inputClass} dir="ltr" type="tel" autoComplete="tel" placeholder="05XXXXXXXX" maxLength={20} value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <input className={inputClass} dir="ltr" type="tel" autoComplete="tel" placeholder="05XXXXXXXX" maxLength={20} disabled={!hydrated} value={phone} onChange={(e) => setPhone(e.target.value)} />
           </Field>
           {code && <Notice tone="error">{errorText(code, t.errors)}</Notice>}
-          <Button type="submit" className="w-full" disabled={pending}>{pending ? t.common.working : track.find}</Button>
+          <Button type="submit" className="w-full" disabled={pending || !hydrated}>{pending ? t.common.working : track.find}</Button>
         </form>
       </Card>
       {order && (

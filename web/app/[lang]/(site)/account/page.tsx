@@ -3,7 +3,7 @@ import Link from "next/link";
 import { buttonClass, Card } from "@/components/ui";
 import { AccountPanel } from "@/features/account/account-panel";
 import { getAddresses, getProfile, getZones } from "@/features/account/queries";
-import { getEmail, getStaff } from "@/lib/auth/require-role";
+import { getEmail, keepStaffOut } from "@/lib/auth/require-role";
 import { pageContext } from "@/lib/page";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/account">): Promise<Metadata> {
@@ -12,6 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/account">)
 
 export default async function AccountPage({ params }: PageProps<"/[lang]/account">) {
   const { lang, t } = await pageContext(params);
+  await keepStaffOut(lang);
   const profile = await getProfile();
   if (!profile) {
     return (
@@ -22,12 +23,12 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
       </Card>
     );
   }
-  const [addresses, zones, staff] = await Promise.all([getAddresses(), getZones(), getStaff()]);
+  const [addresses, zones] = await Promise.all([getAddresses(), getZones()]);
   const { account, auth, common, errors, nav, map } = t;
   return (
     <div className="mx-auto max-w-2xl space-y-5 px-4 pt-8">
       <h1 className="text-3xl">{account.title}</h1>
-      <AccountPanel lang={lang} profile={profile} addresses={addresses} zones={zones} isStaff={Boolean(staff)} email={await getEmail()} t={{ account, auth, common, errors, nav, map }} />
+      <AccountPanel lang={lang} profile={profile} addresses={addresses} zones={zones} email={await getEmail()} t={{ account, auth, common, errors, nav, map }} />
     </div>
   );
 }

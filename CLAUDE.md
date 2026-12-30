@@ -9,12 +9,15 @@ Core promise: every item is photographed (private clothing may be counted withou
 | Path | What |
 |---|---|
 | `web/` | Next.js: public website, dashboard, laundry floor screen |
-| `mobile/` | Flutter workspace: customer app and rider app |
-| `supabase/` | Database, security rules, storage, Edge Functions |
+| `mobile/` | Flutter workspace: one app for customers, riders and staff |
+| `cloudflare/` | The backend: Worker, database (SQLite Durable Object), files (R2). Read its `README.md` |
+| `supabase/` | The former backend. Kept for reference until the owner removes it; clients no longer use it |
 | `prototype/` | Clickable prototype. Reference for flow and look, not production code |
 | `laundry-app-plan.md` | Product plan, Saudi requirements, decisions |
 
-Each app folder has its own `CLAUDE.md`. Status: `supabase/`, `web/` and `mobile/` are built and tested locally. Nothing is applied to the hosted project or published. Not connected yet: Moyasar, SMS, push notifications, ZATCA, a Google sign-in client, and production servers for map pictures and place search. Update this line when that changes.
+Each app folder has its own `CLAUDE.md`. Status: `supabase/`, `web/` and `mobile/` are built and tested locally. Nothing is applied to the hosted project or published. Moyasar is connected with test keys on this computer only; payment is online only, with no cash. Not connected yet: live Moyasar, SMS, push notifications, ZATCA, a Google sign-in client, and production servers for map pictures and place search. Update this line when that changes.
+
+**Backend moved to Cloudflare on 2026-12-29, at the client's demand.** Where this file or a folder's `CLAUDE.md` names Supabase, Postgres or Row Level Security, the same rule now lives in `cloudflare/src/`. Nothing is deployed. Cloudflare cannot keep the data in Saudi Arabia, which conflicts with the plan under Privacy and security: confirm with the client before real customer data.
 
 ## Rules that must never break
 
@@ -112,6 +115,7 @@ Navy `#0D1B36`, blue `#2F54EB`, lime `#C8F169`, page `#F3F5FA`, error `#B92B19`.
 - Business customers: special prices, monthly invoices, or several people on one business account? None of these exist yet.
 - Which paid or self-hosted map and search servers to use for launch. The free ones are for development only, and send pin positions outside Saudi Arabia.
 - The Google sign-in client is a demo one. Replace it with the client company's own before launch.
+- The website on Cloudflare runs outside Saudi Arabia for some visitors and sees customer data. Confirm this is acceptable under PDPL before launch.
 - Apple may require Sign in with Apple in the iPhone app because it offers Google. Decide before publishing.
 - Digits shown in Arabic screens: `9` or `٩`. `9` is used for now, set in one place in `web/lib/format.ts` and in `mobile/packages/core`.
 

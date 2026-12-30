@@ -3,43 +3,57 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 import { latestPhotos } from "@/lib/orders";
-import { createClient } from "@/lib/supabase/server";
+import { post, read, rpc } from "@/lib/api/server";
+import type { IssueKind, OrderStatus } from "@/lib/types";
 
-const minutes = (n: number) => n * 60;
+type Names = { name_ar: string; name_en: string };
+type Status = "pending" | "succeeded" | "failed";
+
+interface OrderBase {
+  id: string; order_number: string; customer_id: string; status: OrderStatus; capture_route: "door" | "laundry" | null;
+  pickup_date: string; address: unknown; business: unknown; estimate: unknown; notes: string | null; payment_method: "online" | "cash";
+  service_id: string; subtotal_halalas: number; delivery_fee_halalas: number; total_halalas: number; items_revision: number; estimated_total_halalas: number;
+  confirmed_revision: number | null; cancel_reason: string | null; created_at: string;
+  services: Names; branches: Names; time_slots: { starts_at: string; ends_at: string } | null;
+}
+export interface Issue {
+  id: string; item_id: string; kind: IssueKind; note: string | null; photo_paths: string[];
+  decision: "proceed" | "return" | "found" | null; created_at: string;
+}
+interface RawOrder extends OrderBase {
+  order_items: {
+    id: string; item_type_id: string; unit_price_halalas: number; conditions: string[]; condition_note: string | null;
+    count_only: boolean; removed_at: string | null; returned_at: string | null; created_at: string;
+    item_types: Names & { image_path: string | null };
+    item_photos: { id: string; view_no: number; version: number; storage_path: string }[];
+    item_issues: Issue[];
+  }[];
+  confirmations: { revision: number; created_at: string }[];
+  order_events: { seq: number; to_status: OrderStatus; note: string | null; created_at: string; actor_id: string | null }[];
+  payments: { id: string; method: "online" | "cash"; status: "initiated" | "paid" | "failed"; amount_halalas: number; paid_at: string | null }[];
+  refunds: { id: string; amount_halalas: number; status: Status; payments: { method: "online" | "cash" } }[];
+  complaints: { id: string; message: string; response: string | null; closed_at: string | null; created_at: string }[];
+  invoices: { id: string; kind: "invoice" | "credit_note"; status: "requested" | "issued" | "failed"; amount_halalas: number }[];
+  rider_jobs: { kind: "pickup" | "delivery"; status: "active" | "completed" | "cancelled"; rider_id: string }[];
+}
 
 /** Short-lived links for private photos, by storage path. */
 export async function signPhotos(bucket: "item-photos" | "issue-photos", paths: string[]): Promise<Map<string, string>> {
   if (!paths.length) return new Map();
-  const supabase = await createClient();
-  const { data } = await supabase.storage.from(bucket).createSignedUrls(paths, minutes(10));
-  return new Map((data ?? []).flatMap((d) => (d.path && d.signedUrl ? [[d.path, d.signedUrl] as const] : [])));
+  const result = await post<{ path: string; url: string }[]>("/sign", { bucket, paths });
+  return new Map(result.ok ? result.data.map((d) => [d.path, d.url] as const) : []);
 }
 
-export async function getMyOrders(userId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("orders")
-    .select("id, order_number, status, pickup_date, total_halalas, business, services(name_ar, name_en), item_issues(decision)")
-    .eq("customer_id", userId).order("created_at", { ascending: false }).limit(50);
-  if (error) throw new Error("orders_unavailable");
-  return data;
-}
+export type MyOrder = OrderBase & { item_issues: { decision: string | null }[] };
+export const getMyOrders = async (userId: string): Promise<MyOrder[]> => (userId ? read<MyOrder[]>("my_orders") : []);
 
-/** One order with everything the caller may see. Row Level Security leaves out the rest. */
+/** One order with everything the caller may see. The backend leaves out the rest. */
 export const getOrder = cache(async (id: string) => {
   if (!z.guid().safeParse(id).success) notFound();
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("orders")
-    .select(`*, services(name_ar, name_en), time_slots(starts_at, ends_at), branches(name_ar, name_en),
-      order_items(*, item_types(name_ar, name_en, image_path), item_photos(id, view_no, version, storage_path), item_issues(*)),
-      confirmations(revision, created_at), order_events(seq, to_status, note, created_at, actor_id),
-      payments(id, method, status, amount_halalas, paid_at), refunds(id, amount_halalas, status, payments(method)),
-      complaints(id, message, response, closed_at, created_at), invoices(id, kind, status, amount_halalas),
-      rider_jobs(kind, status, rider_id)`)
-    .eq("id", id).maybeSingle();
-  if (error) throw new Error("order_unavailable");
-  if (!data) notFound();
+  const result = await rpc<RawOrder>("order_detail", { p_order_id: id });
+  if (!result.ok && result.code === "not_found") notFound();
+  if (!result.ok) throw new Error("order_unavailable");
+  const data = result.data;
 
   const rows = data.order_items.filter((i) => !i.removed_at).sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
   const [photoLinks, issueLinks] = await Promise.all([

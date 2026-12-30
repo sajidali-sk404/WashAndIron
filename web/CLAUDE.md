@@ -90,8 +90,18 @@ Owner only. Editing prices creates a draft, and publishing creates a new price l
 
 ## Online payment
 
-Offered only when `PAYMENT_TEST_MODE=true`, which works only with the fake provider. Connecting Moyasar needs an account; change `lib/payments.ts` and `PayNow`.
+Online payment is the only way to pay. `PayNow` opens the Moyasar page the backend returns, then asks the backend whether it was paid. See `cloudflare/README.md`.
 
 ## Tests
 
 Cover at least: a guest basket survives sign-in and a page reload, each role is blocked from what it must not see, booking works in both languages, a price change leaves existing orders unchanged, and a non-owner cannot publish prices.
+
+## Cloudflare
+
+- The client wants the website on Cloudflare Workers, built with OpenNext (`wrangler.jsonc`, `open-next.config.ts`). The backend stays on Supabase. vinext was tried on 2026-12-29 and dropped clicks in the browser tests.
+- `pnpm cf:build`, then `pnpm cf:preview`. On Windows without Developer Mode use `pnpm cf:build:windows`.
+- Test it with `E2E_CLOUDFLARE=1 pnpm test:e2e` after a Cloudflare build.
+- OpenNext support for `proxy.ts` is experimental. Rerun those tests after upgrading Next.js or OpenNext.
+- OpenNext copies every value in `web/.env*` into a build made on this computer, so keep secrets out of those files.
+- Cloudflare dashboard: root directory `web`, build command `pnpm run cf:build`, deploy command `pnpm run cf:deploy`. The `NEXT_PUBLIC_*` values are build variables.
+- No shared page cache: pages are personal.

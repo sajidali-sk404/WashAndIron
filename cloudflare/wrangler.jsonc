@@ -1,0 +1,22 @@
+// The backend: one Worker, one SQLite Durable Object for the data, R2 for files.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "washandiron-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": { "bindings": [{ "name": "DB", "class_name": "Laundry" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Laundry"] }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "washandiron-files" }],
+  // Every minute: send queued work. 00:30 UTC (03:30 in Riyadh): photo retention.
+  "triggers": { "crons": ["* * * * *", "30 0 * * *"] },
+  "observability": { "enabled": false },
+  "vars": {
+    "SMS_PROVIDER": "none",
+    "PAYMENT_PROVIDER": "none",
+    "PLACES_PROVIDER": "photon",
+    // Comma separated origins the website runs on.
+    "WEB_ORIGINS": "http://localhost:3000,http://localhost:3100",
+    "APP_REDIRECTS": "com.washandiron.customer://sign-in"
+  }
+}

@@ -219,25 +219,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'No free pickup times this week. Please try again later.';
 
   @override
-  String get fewPlaces => 'Few places left';
-
-  @override
   String get reviewTitle => 'Review your booking';
 
   @override
   String get howToPay => 'How would you like to pay?';
 
   @override
-  String get payCash => 'Cash on delivery';
-
-  @override
-  String get payCashHint => 'Pay the rider when your clothes come back.';
-
-  @override
   String get payOnline => 'Pay online';
 
   @override
-  String get payOnlineHint => 'Pay after you approve your items.';
+  String get payOnlineHint =>
+      'Pay after you approve your items, before delivery.';
 
   @override
   String get noteForRider => 'Note for the rider (optional)';
@@ -419,7 +411,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dueOnDelivery(String amount) {
-    return 'Pay $amount to the rider on delivery';
+    return '$amount to pay online before delivery';
   }
 
   @override
@@ -431,9 +423,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String refunded(String amount) {
     return 'Refunded: $amount';
   }
-
-  @override
-  String get testPayment => 'Test payment. No money is taken.';
 
   @override
   String get codeTitle => 'Delivery code';
@@ -551,7 +540,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eRateLimited => 'Too many tries. Please wait a minute.';
 
   @override
-  String get eSlotFull => 'That time is full. Please choose another.';
+  String get eTooManyOrders =>
+      'You have too many unfinished orders. Finish or cancel one first.';
+
+  @override
+  String get eSlotFull => 'That time is not available. Choose another.';
 
   @override
   String get eZone => 'We do not serve this area yet.';
@@ -577,7 +570,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eNothingDue => 'Nothing is left to pay.';
 
   @override
-  String get ePaymentRequired => 'Collect the payment first.';
+  String get ePaymentRequired =>
+      'The order is not paid yet. The customer pays online first.';
 
   @override
   String get eWrongCode =>
@@ -734,14 +728,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notReadyYet => 'The laundry is still working on this order.';
-
-  @override
-  String collectCash(String amount) {
-    return 'Collect $amount in cash';
-  }
-
-  @override
-  String get cashReceived => 'I received the cash';
 
   @override
   String get nothingToCollect => 'Already paid. Do not collect money.';
@@ -951,4 +937,995 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eTries => 'Too many attempts. Try again in an hour, or sign in.';
+
+  @override
+  String get dashOrders => 'Orders';
+
+  @override
+  String get dashDispatch => 'Dispatch';
+
+  @override
+  String get dashCustomers => 'Customers';
+
+  @override
+  String get dashReports => 'Reports';
+
+  @override
+  String get dashPrices => 'Items and prices';
+
+  @override
+  String get dashPlaces => 'Branches and times';
+
+  @override
+  String get dashStaff => 'Staff';
+
+  @override
+  String get dashFloor => 'Laundry floor';
+
+  @override
+  String get dashMenu => 'Staff menu';
+
+  @override
+  String get dashAll => 'All';
+
+  @override
+  String get dashOpen => 'Open';
+
+  @override
+  String get dashSearch => 'Order number';
+
+  @override
+  String get dashFind => 'Search';
+
+  @override
+  String get dashNone => 'No orders match.';
+
+  @override
+  String get dashNumber => 'Order';
+
+  @override
+  String get dashCustomer => 'Customer';
+
+  @override
+  String get dashState => 'Status';
+
+  @override
+  String get dashBranch => 'Branch';
+
+  @override
+  String get dashPickup => 'Pickup';
+
+  @override
+  String get dashRider => 'Rider';
+
+  @override
+  String get dashHistory => 'History';
+
+  @override
+  String get dashNoRider => 'Not assigned';
+
+  @override
+  String get dashPrev => 'Newer';
+
+  @override
+  String get dashNextPage => 'Older';
+
+  @override
+  String get dashComplaints => 'Complaints';
+
+  @override
+  String get dashAnswer => 'Answer and close';
+
+  @override
+  String get dashInvoice => 'Invoice';
+
+  @override
+  String get dashRequestInvoice => 'Request invoice';
+
+  @override
+  String get dashInvoiceRequested => 'Requested';
+
+  @override
+  String get dashInvoiceIssued => 'Issued';
+
+  @override
+  String get dashInvoiceFailed => 'Failed';
+
+  @override
+  String get dashCreditNote => 'Credit note';
+
+  @override
+  String get dashNoDetails => 'Details removed';
+
+  @override
+  String get dashCancelReason => 'Reason';
+
+  @override
+  String get dashSystem => 'System';
+
+  @override
+  String get dispatchDeliveryJob => 'Delivery';
+
+  @override
+  String get dispatchTitle => 'Dispatch';
+
+  @override
+  String get dispatchPickups => 'Pickups to assign';
+
+  @override
+  String get dispatchDeliveries => 'Ready to deliver';
+
+  @override
+  String get dispatchRoad => 'With riders now';
+
+  @override
+  String get dispatchAssign => 'Assign';
+
+  @override
+  String get dispatchChoose => 'Choose a rider';
+
+  @override
+  String get dispatchSend => 'Send out';
+
+  @override
+  String get dispatchNone => 'Nothing here right now.';
+
+  @override
+  String get dispatchNoRiders =>
+      'This branch has no active riders. The owner can add one.';
+
+  @override
+  String dispatchJobs(String count) {
+    return '$count active jobs';
+  }
+
+  @override
+  String get floorTitle => 'Laundry floor';
+
+  @override
+  String get floorScan => 'Scan or type an order number';
+
+  @override
+  String get floorOpen => 'Open';
+
+  @override
+  String get floorNotFound => 'No open order has this number.';
+
+  @override
+  String get floorArriving => 'Arriving';
+
+  @override
+  String get floorToList => 'Bags to list';
+
+  @override
+  String get floorWaiting => 'Waiting for customer';
+
+  @override
+  String get floorToClean => 'Ready to clean';
+
+  @override
+  String get floorCleaning => 'Cleaning';
+
+  @override
+  String get floorDone => 'Ready';
+
+  @override
+  String get floorNone => 'Empty';
+
+  @override
+  String floorHolds(String count) {
+    return '$count on hold';
+  }
+
+  @override
+  String get floorReceive => 'Mark as received';
+
+  @override
+  String get floorList => 'Start listing items';
+
+  @override
+  String get floorClean => 'Start cleaning';
+
+  @override
+  String get floorReady => 'Mark as ready';
+
+  @override
+  String get floorBags => 'Sealed bags';
+
+  @override
+  String get floorAddItem => 'Add an item';
+
+  @override
+  String get floorType => 'Type';
+
+  @override
+  String get floorCondition => 'Condition';
+
+  @override
+  String get floorNote => 'Note';
+
+  @override
+  String get floorTakePhoto => 'Take photo';
+
+  @override
+  String get floorRetake => 'Retake';
+
+  @override
+  String get floorCountOnly => 'Count only, no photo';
+
+  @override
+  String get floorCountHint => 'For private clothing.';
+
+  @override
+  String get floorAddPhoto => 'Add with photo';
+
+  @override
+  String get floorAddCount => 'Add without photo';
+
+  @override
+  String get floorSubmit => 'Send to customer';
+
+  @override
+  String get floorSent => 'Sent. Waiting for the customer to approve.';
+
+  @override
+  String get floorTakeBack => 'Take back to correct';
+
+  @override
+  String get floorReport => 'Report a problem';
+
+  @override
+  String get floorProblem => 'What is wrong?';
+
+  @override
+  String get floorProblemPhoto => 'Photo of the problem';
+
+  @override
+  String get floorSendProblem => 'Hold item and ask customer';
+
+  @override
+  String get floorFound => 'Item found';
+
+  @override
+  String get floorCompare => 'Compare each item with its photo.';
+
+  @override
+  String get floorReturned => 'Return to customer uncleaned';
+
+  @override
+  String get floorNoPhotoYet => 'Photo missing';
+
+  @override
+  String get floorWaitingRider => 'The rider is still with the customer.';
+
+  @override
+  String get floorCorrection => 'Correction requested';
+
+  @override
+  String get staffTitle => 'Staff';
+
+  @override
+  String get staffText =>
+      'Each person has their own account and one role. Staff cannot register themselves.';
+
+  @override
+  String get staffAdd => 'Add a staff member';
+
+  @override
+  String get staffRole => 'Role';
+
+  @override
+  String get staffBranch => 'Branch';
+
+  @override
+  String get staffAllBranches => 'All branches';
+
+  @override
+  String get staffCreate => 'Create account';
+
+  @override
+  String get staffCreated =>
+      'Account created. They sign in with their mobile number.';
+
+  @override
+  String get staffActive => 'Active';
+
+  @override
+  String get staffInactive => 'Switched off';
+
+  @override
+  String get staffSwitchOff => 'Switch off';
+
+  @override
+  String get staffSwitchOn => 'Switch on';
+
+  @override
+  String get staffYou => 'You';
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleBranchManager => 'Branch manager';
+
+  @override
+  String get roleDispatcher => 'Dispatcher';
+
+  @override
+  String get roleLaundryStaff => 'Laundry staff';
+
+  @override
+  String get roleRider => 'Rider';
+
+  @override
+  String get placesTitle => 'Branches, areas and times';
+
+  @override
+  String get placesBranches => 'Branches';
+
+  @override
+  String get placesZones => 'Areas we serve';
+
+  @override
+  String get placesSlots => 'Weekly pickup times';
+
+  @override
+  String get placesNewBranch => 'Add a branch';
+
+  @override
+  String get placesNewZone => 'Add an area';
+
+  @override
+  String get placesNewSlot => 'Add a time';
+
+  @override
+  String get placesWeekday => 'Day';
+
+  @override
+  String get placesFrom => 'From';
+
+  @override
+  String get placesTo => 'To';
+
+  @override
+  String get placesCapacity => 'Orders';
+
+  @override
+  String get placesOn => 'Active';
+
+  @override
+  String get placesOff => 'Off';
+
+  @override
+  String get placesTurnOn => 'Turn on';
+
+  @override
+  String get placesTurnOff => 'Turn off';
+
+  @override
+  String get placesSetArea => 'Set on map';
+
+  @override
+  String get placesNoArea => 'Not on the map yet. Customers choose it by name.';
+
+  @override
+  String placesReach(String km) {
+    return 'Reaches $km km from the middle';
+  }
+
+  @override
+  String get placesRadius => 'Distance from the middle (km)';
+
+  @override
+  String get settingsTitle => 'Items and prices';
+
+  @override
+  String get settingsText =>
+      'Prices in SAR, VAT included. Leave a price empty if it is not offered.';
+
+  @override
+  String get settingsFeeTitle => 'Delivery charge';
+
+  @override
+  String get settingsFeeHint =>
+      'Added to every new order. Orders already booked keep theirs. Enter 0 for free delivery.';
+
+  @override
+  String get settingsFeeSave => 'Save delivery charge';
+
+  @override
+  String get settingsFeeSaved => 'Delivery charge updated.';
+
+  @override
+  String get settingsPublish => 'Publish prices';
+
+  @override
+  String get settingsPublishAsk =>
+      'New bookings will use these prices. Orders already booked keep theirs.';
+
+  @override
+  String get settingsWhen => 'Start';
+
+  @override
+  String get settingsNow => 'Now';
+
+  @override
+  String get settingsLater => 'On a later date';
+
+  @override
+  String get settingsDate => 'Start date';
+
+  @override
+  String get settingsPublished => 'Prices published.';
+
+  @override
+  String get settingsScheduled => 'Prices scheduled.';
+
+  @override
+  String get settingsDiscard => 'Discard changes';
+
+  @override
+  String get settingsNoChange => 'Change a price first.';
+
+  @override
+  String get settingsImage => 'Change image';
+
+  @override
+  String settingsImageOf(String name) {
+    return 'Change the image of $name';
+  }
+
+  @override
+  String get settingsUndoImage => 'Use the drawing';
+
+  @override
+  String get settingsHide => 'Hide';
+
+  @override
+  String get settingsShow => 'Show';
+
+  @override
+  String get settingsHidden => 'Hidden';
+
+  @override
+  String get settingsNameAr => 'Arabic name';
+
+  @override
+  String get settingsNameEn => 'English name';
+
+  @override
+  String get settingsOrder => 'Position';
+
+  @override
+  String get settingsNewItem => 'Add an item';
+
+  @override
+  String get settingsNewItemHint =>
+      'New items appear to customers once you publish a price for them.';
+
+  @override
+  String get settingsHistory => 'Price history';
+
+  @override
+  String settingsBy(String name, String date) {
+    return '$name, $date';
+  }
+
+  @override
+  String get settingsCurrent => 'Current';
+
+  @override
+  String get settingsUpcoming => 'Upcoming';
+
+  @override
+  String get settingsFirst => 'First price list';
+
+  @override
+  String settingsChanged(
+    String item,
+    String service,
+    String before,
+    String after,
+  ) {
+    return '$item, $service: $before → $after';
+  }
+
+  @override
+  String settingsFeeChanged(String before, String after) {
+    return 'Delivery fee: $before → $after';
+  }
+
+  @override
+  String get settingsViewOnly =>
+      'View only. Only the owner changes prices and images.';
+
+  @override
+  String get settingsServices => 'Services';
+
+  @override
+  String get settingsHours => 'Hours';
+
+  @override
+  String get settingsNothing => 'No price';
+
+  @override
+  String get reportsTitle => 'Reports';
+
+  @override
+  String get reportsFrom => 'From';
+
+  @override
+  String get reportsTo => 'To';
+
+  @override
+  String get reportsShow => 'Show';
+
+  @override
+  String get reportsBooked => 'Booked';
+
+  @override
+  String get reportsDelivered => 'Delivered';
+
+  @override
+  String get reportsCancelled => 'Cancelled';
+
+  @override
+  String get reportsSales => 'Delivered sales';
+
+  @override
+  String get reportsNone => 'No orders in this period.';
+
+  @override
+  String get reportsNote =>
+      'By booking date. Sales include VAT and the delivery fee.';
+
+  @override
+  String get customersTitle => 'Customers';
+
+  @override
+  String get customersSearch => 'Name or mobile number';
+
+  @override
+  String get customersNone => 'No customers match.';
+
+  @override
+  String get customersOrders => 'Orders';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonAdd => 'Add';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonRemove => 'Remove';
+
+  @override
+  String get commonOptional => 'optional';
+
+  @override
+  String get bizBadge => 'Business';
+
+  @override
+  String get bizCr => 'Commercial registration or unified number';
+
+  @override
+  String get bizVat => 'VAT number';
+
+  @override
+  String get dashAnswerLabel => 'Our answer';
+
+  @override
+  String get errInvalidInput => 'Check the highlighted information.';
+
+  @override
+  String get errLastOwner => 'There must be at least one active owner.';
+
+  @override
+  String get errAlreadyStaff => 'This number already has a staff account.';
+
+  @override
+  String get errInvalidRider => 'Choose an active rider from this branch.';
+
+  @override
+  String get errRiderRequired => 'Assign a delivery rider first.';
+
+  @override
+  String get errItemOnHold => 'An item is waiting for the customer’s decision.';
+
+  @override
+  String get errNoItems => 'Add at least one item.';
+
+  @override
+  String get errServiceWithoutPrice =>
+      'Each service needs at least one item with a price.';
+
+  @override
+  String get errBadPrice => 'Check the prices. Use numbers such as 9 or 9.50.';
+
+  @override
+  String get errBadArea =>
+      'Choose the middle on the map and a distance from 0.1 to 100 km.';
+
+  @override
+  String get errBadImage => 'Choose a JPG, PNG or WebP image under 5 MB.';
+
+  @override
+  String get errUploadFailed => 'The image was not uploaded. Try again.';
+
+  @override
+  String get errPriceListPublished =>
+      'Published prices cannot be edited. Save a new list.';
+
+  @override
+  String get errConfirmationRequired => 'The customer must approve first.';
+
+  @override
+  String get errBadPhone => 'Enter a Saudi mobile number, such as 05XXXXXXXX.';
+
+  @override
+  String get errBadName => 'Enter your name.';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get updateApp => 'Update the app to continue.';
+
+  @override
+  String get loadMore => 'Show more';
+
+  @override
+  String get choosePhoto => 'Choose a picture';
+
+  @override
+  String get staffChange => 'Change role or branch';
+
+  @override
+  String get pickDate => 'Choose the date';
+
+  @override
+  String get pickTime => 'Choose the time';
+
+  @override
+  String get outsideHours => 'Choose a time inside the pickup hours.';
+
+  @override
+  String get checkPayment => 'I have paid, check now';
+
+  @override
+  String get payOnPage =>
+      'You pay on the secure Moyasar page, then come back here.';
+
+  @override
+  String get notPaidYet => 'We have not received the payment yet.';
+
+  @override
+  String openHours(String hours) {
+    return 'Pickup hours: $hours';
+  }
+
+  @override
+  String awaitingPayment(String amount) {
+    return 'Not paid: $amount. Do not hand over. The customer pays in the app.';
+  }
+
+  @override
+  String get infoSafetyTag => 'Your safety comes first';
+
+  @override
+  String get infoSafetyTitle => 'Your data and payments are safe';
+
+  @override
+  String get infoSafetyText =>
+      'We built the website and app to protect your data from the start, so you can order with peace of mind.';
+
+  @override
+  String get infoSafeOrderTitle => 'Your order is protected';
+
+  @override
+  String get infoSafeOrderText =>
+      'Your order details open only after you sign in with your mobile number. Tracking by order number shows progress only.';
+
+  @override
+  String get infoSafePayTitle => 'Secure payment';
+
+  @override
+  String get infoSafePayText =>
+      'With mada, Apple Pay or card. We never store your card details.';
+
+  @override
+  String get infoSafeTrackTitle => 'Real-time tracking';
+
+  @override
+  String get infoSafeTrackText =>
+      'Know where your clothes are at every step, from pickup to delivery.';
+
+  @override
+  String get infoSafeInvoiceTitle => 'Electronic tax invoice (coming soon)';
+
+  @override
+  String get infoSafeInvoiceText =>
+      'A VAT invoice with every order, once electronic invoicing is switched on.';
+
+  @override
+  String get infoFaqTitle => 'Frequently asked questions';
+
+  @override
+  String get infoFaqText =>
+      'Did not find your answer? Write to us from Contact us.';
+
+  @override
+  String get infoFaqAll => 'All questions';
+
+  @override
+  String get infoFaqWhenQ => 'When do you collect and return my clothes?';
+
+  @override
+  String get infoFaqWhenA =>
+      'You choose the pickup date and time when you book. Each service is counted from the moment you approve the items:';
+
+  @override
+  String get infoFaqFeeQ => 'How much is the delivery fee?';
+
+  @override
+  String infoFaqFeeA(String fee) {
+    return '$fee for each order, VAT included.';
+  }
+
+  @override
+  String get infoFaqFeeFree => 'Delivery is free.';
+
+  @override
+  String get infoFaqPayQ => 'How do I pay?';
+
+  @override
+  String get infoFaqPayA =>
+      'Online, after you approve the items and the price. There is no cash on delivery.';
+
+  @override
+  String get infoFaqTrackQ => 'How do I know where my order is?';
+
+  @override
+  String get infoFaqTrackA =>
+      'Open your order to see every step. You can also track it with the order number and your mobile number.';
+
+  @override
+  String get infoFaqBadQ => 'What if I am not happy with the result?';
+
+  @override
+  String get infoFaqBadA =>
+      'Open the order and send us a complaint. We answer you there.';
+
+  @override
+  String get infoCtaTitle =>
+      'Is a pile of laundry waiting for you? Leave it to us.';
+
+  @override
+  String get infoCtaBook => 'Request pickup';
+
+  @override
+  String get infoContact => 'Contact us';
+
+  @override
+  String get infoContactHours => 'We reply daily from 12 noon to midnight.';
+
+  @override
+  String get infoContactWhatsapp => 'Message us on WhatsApp';
+
+  @override
+  String get infoContactCall => 'Call us';
+
+  @override
+  String get infoContactSoon =>
+      'Our contact number will be added here soon. For an order you already have, open it and send a complaint.';
+
+  @override
+  String get infoFooterAbout =>
+      'We pick up your clothes from your door, wash and iron them, and return them neatly wrapped.';
+
+  @override
+  String get infoFooterContact => 'Talk to us';
+
+  @override
+  String get infoFooterLegal => 'Legal';
+
+  @override
+  String get infoFooterCompany => 'Washing and ironing';
+
+  @override
+  String get infoFooterServices => 'Services';
+
+  @override
+  String get infoAboutTitle => 'Who we are';
+
+  @override
+  String get infoAbout1 =>
+      'Wash and Iron is a laundry that comes to you: we collect from your door, clean and iron, and bring everything back.';
+
+  @override
+  String get infoAbout2 =>
+      'Every item is photographed when we take it, and nothing is cleaned until you approve the items, their condition and the price.';
+
+  @override
+  String get infoLinkTrack => 'Track your order';
+
+  @override
+  String get infoRefundTitle => 'Refunds and compensation';
+
+  @override
+  String get infoRefund1 =>
+      'You can cancel free of charge until the items leave with the rider.';
+
+  @override
+  String get infoRefund2 =>
+      'You pay only after you approve the items and the price.';
+
+  @override
+  String get infoRefund3 =>
+      'If an item is returned to you without cleaning, it is taken off the total, and refunded if you have paid.';
+
+  @override
+  String get infoRefund4 =>
+      'If you are not happy or something was damaged, open the order and send a complaint. We answer you there.';
+
+  @override
+  String get infoLinkRefunds => 'Refunds and compensation';
+
+  @override
+  String get infoLinkBashts => 'Bishts and abayas';
+
+  @override
+  String get infoLinkBedding => 'Bedding and blankets';
+
+  @override
+  String get infoLinkBusiness => 'For companies and hotels';
+
+  @override
+  String get infoRights =>
+      '© 2026 Wash and Iron. Mawarid Continuous Contracting Est.';
+
+  @override
+  String get infoDraft =>
+      'Draft. A lawyer must review this text before launch.';
+
+  @override
+  String get infoPrivacyTitle => 'Privacy';
+
+  @override
+  String get infoTermsTitle => 'Terms';
+
+  @override
+  String get infoPrivacy1 =>
+      'We collect your name, mobile number, address and photos of your items to run your order.';
+
+  @override
+  String get infoTerms1 =>
+      'The basket price is an estimate. The final price is the one you approve after the items are counted.';
+
+  @override
+  String get infoPrivacy2 =>
+      'Pickup photos are private. Only you, the staff handling your order and the owner can see them, and nobody can edit them.';
+
+  @override
+  String get infoTerms2 =>
+      'Nothing is cleaned before you approve the items, their condition and the price.';
+
+  @override
+  String get infoPrivacy3 =>
+      'Riders see your details only while your job is active. Laundry staff do not see your number or address.';
+
+  @override
+  String get infoTerms3 =>
+      'If a problem appears later, you decide what happens to that item.';
+
+  @override
+  String get infoPrivacy4 =>
+      'You can delete your account from the account page.';
+
+  @override
+  String get infoTerms4 =>
+      'You can cancel free of charge until the items leave with the rider.';
+
+  @override
+  String get infoVat => 'Prices include 15% VAT.';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get markAllRead => 'Mark all as read';
+
+  @override
+  String get noNotifications => 'No notifications yet';
+
+  @override
+  String get unread => 'Unread';
+
+  @override
+  String get noticeNewOrder => 'New order';
+
+  @override
+  String get noticeRiderAssigned => 'A rider will collect your order';
+
+  @override
+  String get noticePickupAssigned => 'New pickup job';
+
+  @override
+  String get noticeDeliveryAssigned => 'New delivery job';
+
+  @override
+  String get noticeJobRemoved => 'This job is no longer yours';
+
+  @override
+  String get noticeBagsCollected => 'Sealed bags are on the way to the laundry';
+
+  @override
+  String get noticeApprovalNeeded => 'Check your items and price, then approve';
+
+  @override
+  String get noticeCorrectionRequested => 'The customer asked for a correction';
+
+  @override
+  String get noticeOrderApproved => 'The customer approved the order';
+
+  @override
+  String get noticeReceived => 'Your laundry reached us';
+
+  @override
+  String get noticeItemsArrived => 'An order arrived at the laundry';
+
+  @override
+  String get noticeCleaningStarted => 'We started cleaning your order';
+
+  @override
+  String get noticeReady => 'Your order is ready';
+
+  @override
+  String get noticeReadyToDeliver => 'An order is ready for delivery';
+
+  @override
+  String get noticeOutForDelivery => 'Your order is out for delivery';
+
+  @override
+  String get noticeDelivered => 'Your order was delivered';
+
+  @override
+  String get noticeDeliveryDone => 'Order delivered';
+
+  @override
+  String get noticeCancelled => 'Order cancelled';
+
+  @override
+  String get noticeIssueFound => 'An item in your order needs your decision';
+
+  @override
+  String get noticeIssueReported => 'An item is on hold';
+
+  @override
+  String get noticeIssueDecided => 'A decision was made on the held item';
+
+  @override
+  String get noticePaymentReceived => 'Payment received';
+
+  @override
+  String get noticeRefundStarted => 'A refund was started';
+
+  @override
+  String get noticeComplaintFiled => 'New complaint';
+
+  @override
+  String get noticeComplaintAnswered => 'Your complaint was answered';
+
+  @override
+  String get noticeOther => 'Order update';
 }

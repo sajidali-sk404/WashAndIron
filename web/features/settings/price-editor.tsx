@@ -8,7 +8,7 @@ import { errorText, failure, type Result } from "@/lib/errors";
 import { moneyInput, parseMoney, riyadhDate } from "@/lib/format";
 import { fill, type Locale, nameOf } from "@/lib/i18n";
 import { catalogueImage } from "@/lib/image";
-import { createClient } from "@/lib/supabase/client";
+import { putFile } from "@/lib/api/client";
 import { publishPrices, saveSetting } from "./actions";
 
 export interface EditorItem { id: string; name_ar: string; name_en: string; image_path: string | null; active: boolean; sort_order: number }
@@ -26,16 +26,17 @@ export function PriceEditor({ items, services, entries, fee, canEdit, lang, t }:
   const saved = new Map(entries.map((e) => [cell(e.item_type_id, e.service_id), moneyInput(e.price_halalas)]));
   // Only what was typed is kept here, so fresh data from the server always shows through.
   const [draft, setDraft] = useState<Record<string, string>>({});
-  const [feeDraft, setFeeDraft] = useState<string | null>(null);
   const [later, setLater] = useState(false);
   const [date, setDate] = useState(() => riyadhDate(1));
   const [listId, setListId] = useState(() => crypto.randomUUID());
   const [done, setDone] = useState<string | null>(null);
-  const changed = feeDraft !== null || Object.keys(draft).length > 0;
+  // Saving prices while the fee is saving would put the old fee back, and the other way round.
+  const [feeBusy, setFeeBusy] = useState(false);
+  const changed = Object.keys(draft).length > 0;
   const shown = services.filter((s) => s.active);
 
   const edit = (key: string, value: string) => { setDone(null); setCode(null); setDraft({ ...draft, [key]: value }); };
-  const discard = () => { setDraft({}); setFeeDraft(null); setCode(null); };
+  const discard = () => { setDraft({}); setCode(null); };
 
   async function publish() {
     const result = await run(async (): Promise<Result<unknown>> => {
@@ -48,9 +49,7 @@ export function PriceEditor({ items, services, entries, fee, canEdit, lang, t }:
         const [item_type_id, service_id] = key.split("|");
         list.push({ item_type_id, service_id, price_halalas: price });
       }
-      const newFee = feeDraft === null ? fee : parseMoney(feeDraft);
-      if (newFee === null) return failure("bad_price");
-      return publishPrices({ id: listId, fee: newFee, startDate: later ? date : null, entries: list });
+      return publishPrices({ id: listId, fee, startDate: later ? date : null, entries: list });
     });
     if (result.ok) {
       setDone(later ? settings.scheduled : settings.published);
@@ -61,13 +60,8 @@ export function PriceEditor({ items, services, entries, fee, canEdit, lang, t }:
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <p className="max-w-2xl text-muted">{canEdit ? settings.text : settings.viewOnly}</p>
-        <Field label={settings.fee} className="w-36">
-          <input className={`${inputClass} text-center font-bold`} dir="ltr" inputMode="decimal" disabled={!canEdit}
-            value={feeDraft ?? moneyInput(fee)} onChange={(e) => { setDone(null); setFeeDraft(e.target.value); }} />
-        </Field>
-      </div>
+      <DeliveryCharge entries={entries} fee={fee} canEdit={canEdit} t={t} locked={pending} onBusy={setFeeBusy} />
+      <p className="max-w-2xl text-muted">{canEdit ? settings.text : settings.viewOnly}</p>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {items.filter((item) => canEdit || item.active).map((item) => (
           <li key={item.id} className="space-y-3 rounded-3xl bg-white p-4">
@@ -101,13 +95,52 @@ export function PriceEditor({ items, services, entries, fee, canEdit, lang, t }:
               </select>
             </Field>
             {later && <Field label={settings.date}><input type="date" className={inputClass} min={riyadhDate(1)} value={date} onChange={(e) => setDate(e.target.value)} /></Field>}
-            <Button disabled={pending || !changed} onClick={publish}>{pending ? common.working : settings.publish}</Button>
+            <Button disabled={pending || feeBusy || !changed} onClick={publish}>{pending ? common.working : settings.publish}</Button>
             <Button look="quiet" disabled={pending || !changed} onClick={discard}>{settings.discard}</Button>
           </div>
           <p className="text-sm text-muted">{changed ? settings.publishAsk : settings.noChange}</p>
         </Card>
       )}
     </div>
+  );
+}
+
+/** The one price that is not per item, so it has its own place and button. */
+function DeliveryCharge({ entries, fee, canEdit, t, locked, onBusy }: {
+  entries: Entry[]; fee: number; canEdit: boolean; t: Texts; locked: boolean; onBusy: (busy: boolean) => void;
+}) {
+  const { settings, common } = t;
+  const { pending, code, setCode, run } = useAction();
+  const [draft, setDraft] = useState<string | null>(null);
+  const [listId, setListId] = useState(() => crypto.randomUUID());
+  const [done, setDone] = useState(false);
+  const value = draft === null ? fee : parseMoney(draft);
+
+  async function save() {
+    // Prices stay as they are now; unpublished edits below are not included.
+    onBusy(true);
+    const result = await run(async (): Promise<Result<unknown>> => value === null ? failure("bad_price")
+      : publishPrices({ id: listId, fee: value, startDate: null, entries: entries.map(({ service_id, item_type_id, price_halalas }) => ({ service_id, item_type_id, price_halalas })) }));
+    onBusy(false);
+    if (result.ok) {
+      setDone(true);
+      setDraft(null);
+      setListId(crypto.randomUUID());
+    }
+  }
+
+  return (
+    <Card className="space-y-3 border-2 border-lime">
+      <h2 className="text-xl">{settings.feeTitle}</h2>
+      <p className="text-muted">{settings.feeHint}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <input className={`${inputClass} w-36 text-center text-2xl font-bold`} dir="ltr" inputMode="decimal" disabled={!canEdit} aria-label={settings.feeTitle}
+          value={draft ?? moneyInput(fee)} onChange={(e) => { setDone(false); setCode(null); setDraft(e.target.value); }} />
+        {canEdit && <Button disabled={pending || locked || value === fee} onClick={save}>{pending ? common.working : settings.feeSave}</Button>}
+      </div>
+      {code && <Notice tone="error">{errorText(code, t.errors)}</Notice>}
+      {done && <Notice tone="good">{settings.feeSaved}</Notice>}
+    </Card>
   );
 }
 
@@ -122,8 +155,7 @@ function ItemHead({ item, canEdit, lang, t }: { item: EditorItem; canEdit: boole
     const image = await catalogueImage(file);
     if (!image) return failure("bad_image");
     const path = `${item.id}/${crypto.randomUUID()}.webp`;
-    const { error } = await createClient().storage.from("catalogue").upload(path, image, { contentType: "image/webp", cacheControl: "31536000" });
-    if (error) return failure("upload_failed");
+    if ((await putFile("catalogue", path, new File([image], "image.webp", { type: "image/webp" }))) !== 200) return failure("upload_failed");
     return saveSetting("item_types", "change", { id: item.id, image_path: path });
   });
 

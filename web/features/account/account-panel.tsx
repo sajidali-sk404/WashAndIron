@@ -10,8 +10,8 @@ import { deleteAccount, removeAddress, saveName, signOut } from "./actions";
 import { AddressForm, type Zone } from "./address-form";
 import type { Address } from "./queries";
 
-export function AccountPanel({ lang, profile, addresses, zones, isStaff, email, t }: {
-  lang: Locale; profile: { full_name: string | null; phone: string | null }; addresses: Address[]; zones: Zone[]; isStaff: boolean;
+export function AccountPanel({ lang, profile, addresses, zones, email, t }: {
+  lang: Locale; profile: { full_name: string | null; phone: string | null }; addresses: Address[]; zones: Zone[];
   /** Set for accounts that use Google. */ email: string | null;
   t: { account: Dictionary["account"]; auth: Dictionary["auth"]; common: Dictionary["common"]; errors: Dictionary["errors"]; nav: Dictionary["nav"]; map: Dictionary["map"] };
 }) {
@@ -67,18 +67,16 @@ export function AccountPanel({ lang, profile, addresses, zones, isStaff, email, 
 
       <Button look="outline" className="w-full" disabled={pending} onClick={() => leave(signOut)}>{t.nav.signOut}</Button>
 
-      {!isStaff && (
-        <Card className="space-y-3">
-          <h2 className="text-xl">{t.account.deleteTitle}</h2>
-          <p className="text-muted">{t.account.deleteText}</p>
-          {deleting ? (
-            <div className="flex flex-wrap gap-2">
-              <Button look="danger" disabled={pending} onClick={() => leave(deleteAccount)}>{t.account.deleteYes}</Button>
-              <Button look="quiet" onClick={() => setDeleting(false)}>{t.common.cancel}</Button>
-            </div>
-          ) : <Button look="danger" onClick={() => setDeleting(true)}>{t.account.deleteTitle}</Button>}
-        </Card>
-      )}
+      <Card className="space-y-3">
+        <h2 className="text-xl">{t.account.deleteTitle}</h2>
+        <p className="text-muted">{t.account.deleteText}</p>
+        {deleting ? (
+          <div className="flex flex-wrap gap-2">
+            <Button look="danger" disabled={pending} onClick={() => leave(deleteAccount)}>{t.account.deleteYes}</Button>
+            <Button look="quiet" onClick={() => setDeleting(false)}>{t.common.cancel}</Button>
+          </div>
+        ) : <Button look="danger" onClick={() => setDeleting(true)}>{t.account.deleteTitle}</Button>}
+      </Card>
     </div>
   );
 }

@@ -53,6 +53,10 @@ export const clock = (time: string, lang: Locale) =>
   new Intl.DateTimeFormat(intl[lang], { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "UTC" })
     .format(new Date(`1970-01-01T${time.slice(0, 5)}:00Z`));
 
+/** A period, or one time when both ends are the same. */
+export const period = (from: string, to: string, lang: Locale) =>
+  from === to ? clock(from, lang) : `${clock(from, lang)} – ${clock(to, lang)}`;
+
 export const weekdayName = (weekday: number, lang: Locale) =>
   new Intl.DateTimeFormat(intl[lang], { weekday: "long", timeZone: "UTC" })
     .format(new Date(Date.UTC(2026, 0, 4 + weekday)));

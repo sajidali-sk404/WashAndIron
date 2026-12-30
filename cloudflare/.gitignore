@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.dev.vars
+
+# Online demo secrets and sign-in code
+.secrets.demo.json
+demo-code.local.txt

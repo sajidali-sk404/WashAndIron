@@ -3,7 +3,7 @@ import { z } from "zod";
 import { access } from "@/lib/auth/staff-pages";
 import { failure, type Result } from "@/lib/errors";
 import { conditionCodes, issueKinds, type IssueKind } from "@/lib/orders";
-import { callRpc } from "@/lib/supabase/rpc";
+import { callRpc } from "@/lib/api/server";
 
 const valid = (...ids: string[]) => ids.every((id) => z.guid().safeParse(id).success);
 const steps = {

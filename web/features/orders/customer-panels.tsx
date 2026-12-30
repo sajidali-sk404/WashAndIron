@@ -8,7 +8,7 @@ import { errorText } from "@/lib/errors";
 import { money } from "@/lib/format";
 import { fill, type Locale } from "@/lib/i18n";
 import { saveBasket } from "../basket/store";
-import { cancelOrder, confirmOrder, decideIssue, fileComplaint, issueDeliveryCode, payInTestMode, requestCorrection } from "./actions";
+import { cancelOrder, confirmOrder, decideIssue, fileComplaint, issueDeliveryCode, checkPayment, startPayment, requestCorrection } from "./actions";
 
 type T<K extends keyof Dictionary> = Pick<Dictionary, K | "errors" | "common">;
 const Problem = ({ code, t }: { code: string | null; t: T<never> }) =>
@@ -79,14 +79,25 @@ export function DeliveryCode({ orderId, t }: { orderId: string; t: T<"delivery">
 
 export function PayNow({ orderId, due, lang, t }: { orderId: string; due: number; lang: Locale; t: T<"pay"> }) {
   const { pending, code, run } = useAction();
-  const [paymentId] = useState(() => crypto.randomUUID());
+  const [waiting, setWaiting] = useState(false);
+  const pay = async () => {
+    const result = await run(() => startPayment(orderId));
+    // The provider's own page; card numbers never pass through this site.
+    if (result.ok) window.location.assign(result.data.url);
+  };
+  const check = async () => {
+    const result = await run(() => checkPayment(orderId));
+    setWaiting(result.ok && !result.data.paid);
+  };
   return (
     <div className="space-y-3">
+      <p className="text-muted">{t.pay.onPage}</p>
       <Problem code={code} t={t} />
-      <Button className="w-full" disabled={pending} onClick={() => run(() => payInTestMode(orderId, paymentId))}>
+      <Button className="w-full" disabled={pending} onClick={pay}>
         {pending ? t.common.working : fill(t.pay.now, { total: money(due, lang) })}
       </Button>
-      <p className="text-sm text-muted">{t.pay.testNote}</p>
+      <Button look="outline" className="w-full" disabled={pending} onClick={check}>{t.pay.check}</Button>
+      {waiting && <p className="text-muted">{t.pay.notYet}</p>}
     </div>
   );
 }

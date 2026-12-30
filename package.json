@@ -2,9 +2,11 @@
   "name": "wash-and-iron",
   "private": true,
   "scripts": {
-    "start": "node scripts/local.mjs start",
+    "start": "npm --prefix cloudflare run dev",
     "stop": "node scripts/local.mjs stop",
     "status": "node scripts/local.mjs status",
+    "api": "npm --prefix cloudflare run dev",
+    "api:test": "npm --prefix cloudflare test",
     "db:reset": "node scripts/local.mjs reset",
     "db:test": "node scripts/local.mjs test",
     "db:lint": "node scripts/local.mjs lint",
@@ -12,11 +14,14 @@
     "e2e": "node scripts/local.mjs e2e",
     "google:secret": "node scripts/local.mjs google",
     "functions:reload": "node scripts/local.mjs functions",
-    "functions:test": "deno test --config supabase/functions/deno.json --allow-env supabase/functions"
+    "functions:test": "deno test --config supabase/functions/deno.json --allow-env supabase/functions",
+    "hosted:setup": "node scripts/hosted.mjs",
+    "supabase:start": "node scripts/local.mjs start"
   },
   "devDependencies": {
     "@supabase/supabase-js": "2.121.0",
     "deno": "2.9.10",
+    "pg": "^8.23.1",
     "supabase": "3.8.0",
     "typescript": "7.1.2"
   }

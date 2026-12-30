@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'motion.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -82,14 +83,18 @@ class StatusTimeline extends StatelessWidget {
     return Column(
       children: [
         for (final (i, step) in steps.indexed)
-          _Step(
-            name: statusName(context.tr, step),
-            at: i <= current
-                ? events.where((e) => e.to == step).lastOrNull?.at
-                : null,
-            done: i < current || step == OrderStatus.delivered && i == current,
-            now: i == current,
-            last: i == steps.length - 1,
+          Entrance(
+            order: i,
+            child: _Step(
+              name: statusName(context.tr, step),
+              at: i <= current
+                  ? events.where((e) => e.to == step).lastOrNull?.at
+                  : null,
+              done:
+                  i < current || step == OrderStatus.delivered && i == current,
+              now: i == current,
+              last: i == steps.length - 1,
+            ),
           ),
       ],
     );

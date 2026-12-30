@@ -1,22 +1,19 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Field, inputClass, Ltr, Notice } from "@/components/ui";
 import type { Dictionary } from "@/lib/dictionary";
 import { errorText, failure, type Result, success } from "@/lib/errors";
 import { latinDigits, parsePhone, showPhone } from "@/lib/format";
 import { fill } from "@/lib/i18n";
 import { signOut } from "../account/actions";
-import { createClient } from "@/lib/supabase/client";
+import { post, saveSession } from "@/lib/api/client";
+import { request } from "@/lib/api/shared";
+import { apiUrl } from "@/lib/env";
 import { useAction } from "@/components/use-action";
+import { useHydrated } from "@/components/use-hydrated";
 import { saveName } from "../account/actions";
 
 type Texts = { auth: Dictionary["auth"]; errors: Dictionary["errors"] };
-
-function authCode(error: { status?: number; code?: string; message: string }): string {
-  if (error.code === "phone_exists") return "phone_taken";
-  if (error.status === 429 || /rate_limit/.test(`${error.code} ${error.message}`)) return "too_many_codes";
-  return error.code === "otp_expired" || error.status === 403 ? "bad_code" : "sms_failed";
-}
 
 /**
  * Phone, code, then a name for new customers. Google can replace the first step, but
@@ -36,6 +33,11 @@ export function SignIn({ t, onDone, next, missing = null, google = false, title,
   const [wait, setWait] = useState(0);
   const { pending, code: error, run, setCode: setError } = useAction();
   const number = parsePhone(phone);
+  const hydrated = useHydrated();
+  const phoneInput = useRef<HTMLInputElement>(null);
+
+  // The field starts disabled, so the browser cannot focus it by itself.
+  useEffect(() => { if (hydrated) phoneInput.current?.focus(); }, [hydrated]);
 
   useEffect(() => {
     if (!wait) return;
@@ -45,9 +47,9 @@ export function SignIn({ t, onDone, next, missing = null, google = false, title,
 
   const send = () => run(async (): Promise<Result> => {
     if (!number) return failure("bad_phone");
-    const { auth } = createClient();
-    const { error } = adding ? await auth.updateUser({ phone: number }) : await auth.signInWithOtp({ phone: number });
-    if (error) return failure(authCode(error));
+    // Without "adding", an old session must not turn this into adding a number.
+    const sent = adding ? await post("/auth/code", { phone: number }) : await request("/auth/code", { phone: number });
+    if (!sent.ok) return sent;
     setStep("code");
     setWait(60);
     return success(null);
@@ -55,26 +57,32 @@ export function SignIn({ t, onDone, next, missing = null, google = false, title,
 
   const verify = () => run(async (): Promise<Result> => {
     if (!number || !/^\d{6}$/.test(code)) return failure("bad_code");
-    const supabase = createClient();
-    const { data, error } = await supabase.auth.verifyOtp({ phone: number, token: code, type: adding ? "phone_change" : "sms" });
-    if (error || !data.user) return failure(error ? authCode(error) : "bad_code");
-    const profile = await supabase.from("profiles").select("full_name").eq("id", data.user.id).single();
-    if (profile.data?.full_name) onDone();
+    const body = { phone: number, code };
+    const checked = adding
+      ? await post<{ ok: boolean }>("/auth/verify", body)
+      : await request<{ token: string; user: { full_name: string | null } }>("/auth/verify", body);
+    if (!checked.ok) return checked;
+    if ("token" in checked.data) saveSession(checked.data.token);
+    const profile = await post<{ full_name: string | null }>("/rpc/my_profile");
+    if (profile.ok && profile.data.full_name) onDone();
     else {
       // Google's name is only a suggestion; the person confirms it.
-      const known: unknown = data.user.user_metadata.full_name;
-      if (typeof known === "string") setName(known.slice(0, 120));
+      setName(decodeURIComponent(/(?:^|; )wi_name=([^;]*)/.exec(document.cookie)?.[1] ?? ""));
       setStep("name");
     }
     return success(null);
   });
 
   const withGoogle = () => run(async (): Promise<Result> => {
-    const { error } = await createClient().auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
-    });
-    return error ? failure("google_failed") : success(null);
+    // Only this browser can turn Google's answer into a session.
+    const verifier = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+    const challenge = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    document.cookie = `wi_verifier=${verifier}; path=/; max-age=600; samesite=lax`;
+    const back = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- the backend, another site
+    window.location.assign(`${apiUrl}/auth/google?redirect=${encodeURIComponent(back)}&challenge=${challenge}`);
+    return success(null);
   });
 
   const useAnother = async () => {
@@ -98,16 +106,16 @@ export function SignIn({ t, onDone, next, missing = null, google = false, title,
         <h1 className="text-2xl">{adding ? t.auth.addPhone : title ?? t.auth.title}</h1>
         <p className="text-muted">{adding ? t.auth.addPhoneText : text ?? t.auth.text}</p>
         <Field label={t.auth.phone}>
-          <input className={inputClass} dir="ltr" type="tel" inputMode="tel" autoComplete="tel" placeholder="05XXXXXXXX" autoFocus
+          <input className={inputClass} dir="ltr" type="tel" inputMode="tel" autoComplete="tel" placeholder="05XXXXXXXX" autoFocus ref={phoneInput} disabled={!hydrated}
             value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={error === "bad_phone"} />
         </Field>
         {problem}
-        <Button type="submit" disabled={pending} className="w-full">{t.auth.send}</Button>
+        <Button type="submit" disabled={pending || !hydrated} className="w-full">{t.auth.send}</Button>
         {adding && <Button look="quiet" disabled={pending} className="w-full" onClick={useAnother}>{t.auth.another}</Button>}
         {google && !adding && (
           <>
             <p className="flex items-center gap-3 text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{t.auth.or}</p>
-            <Button look="outline" disabled={pending} className="w-full" onClick={withGoogle}><GoogleMark />{t.auth.google}</Button>
+            <Button look="outline" disabled={pending || !hydrated} className="w-full" onClick={withGoogle}><GoogleMark />{t.auth.google}</Button>
           </>
         )}
       </form>

@@ -223,7 +223,13 @@ class FakeCustomer implements CustomerRepository {
   final bookErrors = <AppError>[];
   final booked =
       <
-        ({String orderId, String priceListId, String slot, String? businessId})
+        ({
+          String orderId,
+          String priceListId,
+          String slot,
+          String time,
+          String? businessId,
+        })
       >[];
   final calls = <String>[];
   AppError? confirmError;
@@ -247,7 +253,7 @@ class FakeCustomer implements CustomerRepository {
     required String addressId,
     required PickupSlot slot,
     required String priceListId,
-    required PaymentMethod method,
+    required String time,
     String? notes,
     String? businessId,
   }) async {
@@ -255,6 +261,7 @@ class FakeCustomer implements CustomerRepository {
       orderId: orderId,
       priceListId: priceListId,
       slot: slot.slotId,
+      time: time,
       businessId: businessId,
     ));
     if (bookErrors.isNotEmpty) throw bookErrors.removeAt(0);
@@ -325,16 +332,19 @@ class FakeCustomer implements CustomerRepository {
   @override
   Future<void> complain(String id, String orderId, String message) async =>
       calls.add('complain:$message');
+
+  /// What the provider answers when asked.
+  bool paid = false;
   @override
-  Future<int> createPayment(String paymentId, String orderId) async {
-    calls.add('create');
-    return 2100;
+  Future<Uri> startPayment(String orderId) async {
+    calls.add('start');
+    return Uri.parse('https://checkout.test/$orderId');
   }
 
   @override
-  Future<bool> verifyPayment(String paymentId, String providerPaymentId) async {
-    calls.add('verify:$providerPaymentId');
-    return providerPaymentId == 'fake_paid_2100_$paymentId';
+  Future<bool> checkPayment(String orderId) async {
+    calls.add('check');
+    return paid;
   }
 }
 
@@ -342,7 +352,6 @@ class FakeRider implements RiderRepository {
   List<RiderJob> list = [];
   OrderDetail? detail;
   final calls = <String>[];
-  AppError? cashError;
   final deliverErrors = <AppError>[];
   int due = 2900;
   @override
@@ -367,18 +376,28 @@ class FakeRider implements RiderRepository {
   Future<void> reopenItems(String orderId) async => calls.add('reopen');
   @override
   Future<void> setOut(String orderId) async => calls.add('out');
-  @override
-  Future<int> recordCash(String paymentId, String orderId) async {
-    calls.add('cash');
-    final paid = due;
-    due = 0;
-    if (cashError != null) throw cashError!;
-    return paid;
-  }
 
   @override
   Future<void> completeDelivery(String orderId, String code) async {
     calls.add('deliver:$code');
     if (deliverErrors.isNotEmpty) throw deliverErrors.removeAt(0);
   }
+}
+
+class FakeNotifications implements NotificationRepository {
+  FakeNotifications([this.items = const []]);
+  List<AppNotification> items;
+  final events = StreamController<void>.broadcast();
+  final marked = <String?>[];
+
+  @override
+  Future<NotificationFeed> load() async => NotificationFeed(
+    userId: 'user-1',
+    items: items,
+    unread: items.where((n) => !n.read).length,
+  );
+  @override
+  Future<void> markRead([String? id]) async => marked.add(id);
+  @override
+  Stream<void> changes() => events.stream;
 }

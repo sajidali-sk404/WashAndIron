@@ -1,5 +1,7 @@
-import { expect, test as setup } from "@playwright/test";
-import { people, type Person, state } from "./helpers";
+import { expect } from "@playwright/test";
+import { post, rpc, people, type Person, state, test as setup } from "./helpers";
+
+setup("sample data", async () => { await rpc(post("/dev/seed", {})); });
 
 for (const [person, phone] of Object.entries(people)) {
   setup(`${person} signs in`, async ({ page }) => {

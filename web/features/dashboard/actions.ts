@@ -1,7 +1,7 @@
 "use server";
 import { z } from "zod";
 import { failure, type Result } from "@/lib/errors";
-import { callRpc } from "@/lib/supabase/rpc";
+import { callRpc } from "@/lib/api/server";
 
 const valid = (...ids: string[]) => ids.every((id) => z.guid().safeParse(id).success);
 
@@ -19,16 +19,6 @@ export async function closeComplaint(id: string, response: string): Promise<Resu
   const text = z.string().trim().min(1).max(2000).safeParse(response);
   if (!valid(id) || !text.success) return failure("invalid_input");
   return callRpc("close_complaint", { p_id: id, p_response: text.data }, ["owner", "branch_manager"]);
-}
-
-export async function recordCash(paymentId: string, orderId: string): Promise<Result<unknown>> {
-  if (!valid(paymentId, orderId)) return failure("invalid_input");
-  return callRpc("record_cash_payment", { p_payment_id: paymentId, p_order_id: orderId }, ["owner", "branch_manager"]);
-}
-
-export async function recordCashRefund(refundId: string): Promise<Result<unknown>> {
-  if (!valid(refundId)) return failure("invalid_input");
-  return callRpc("record_cash_refund", { p_refund_id: refundId }, ["owner", "branch_manager"]);
 }
 
 export async function requestInvoice(orderId: string): Promise<Result<unknown>> {

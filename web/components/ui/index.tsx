@@ -1,9 +1,9 @@
 import type { ComponentProps, ReactNode } from "react";
 
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-45";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center font-bold transition-[color,background-color,filter,scale,box-shadow] duration-200 active:scale-97 disabled:cursor-not-allowed disabled:opacity-45";
 const looks = {
-  primary: "bg-blue text-white hover:bg-blue-dark",
+  primary: "bg-blue text-white hover:bg-blue-dark enabled:shadow-md enabled:shadow-blue/30",
   lime: "bg-lime text-navy hover:brightness-95",
   outline: "border-2 border-blue bg-white text-blue hover:bg-sky",
   quiet: "bg-sky text-navy hover:bg-line",

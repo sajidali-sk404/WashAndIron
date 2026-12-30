@@ -1,8 +1,8 @@
 # Mobile: Flutter
 
-Customer app and rider app in one Dart workspace. Android and iOS. Read the root `CLAUDE.md` for business rules.
+One app for customers, riders and staff, in a Dart workspace. Android and iOS. Read the root `CLAUDE.md` for business rules.
 
-Stack: Flutter 3.50, Riverpod 3 with code generation, go_router, supabase_flutter, Drift for offline storage. Material comes from `package:material_ui`, not `package:flutter/material.dart`, which is deprecated.
+Stack: Flutter 3.50, Riverpod 3 with code generation, go_router, the Cloudflare backend over HTTP, Drift for offline storage. Material comes from `package:material_ui`, not `package:flutter/material.dart`, which is deprecated.
 
 ## Commands
 
@@ -15,7 +15,7 @@ flutter gen-l10n                       # inside packages/l10n
 dart format .
 flutter analyze
 flutter test                           # inside each app and packages/core
-flutter test --tags backend --run-skipped  # inside apps/rider, needs the local backend
+flutter test --tags backend --run-skipped  # inside apps/app, needs the local backend
 flutter run --dart-define-from-file=env/dev.json   # inside an app
 ```
 
@@ -25,20 +25,23 @@ Before finishing: format, analyze with no issues, and tests pass in every packag
 
 ```
 pubspec.yaml            workspace root
-apps/customer/          lib/features/<name>/
-apps/rider/             lib/features/<name>/
-packages/core/          models, repositories, Supabase access, errors, formats (`Fmt`)
+apps/app/               lib/root.dart picks the shell from the signed-in role
+                        lib/customer/  lib/rider/  lib/staff/
+packages/core/          models, repositories, backend access, errors, formats (`Fmt`)
                         lib/testing.dart holds the fakes for tests
 packages/design/        theme, brand widgets, garment icons
 packages/l10n/          app_ar.arb, app_en.arb
 ```
 
-The root `pubspec.yaml` lists members under `workspace:`. Each member has `resolution: workspace`. There is one lockfile, at the root. The apps never import each other.
+The root `pubspec.yaml` lists members under `workspace:`. Each member has `resolution: workspace`. There is one lockfile, at the root.
+
+Each role gets its own shell (`CustomerApp`, `RiderApp`, `StaffApp`), so staff have no route to booking. `lib/staff/common.dart` (`Access`) mirrors `web/lib/auth/staff-pages.ts`; change both together. Pickup photos come only from the in-app camera. `image_picker` is for catalogue images alone.
 
 ## Architecture
 
 - Direction: widget > Riverpod notifier > repository > Supabase or Drift. Widgets hold no business logic and never call Supabase.
 - Use `Notifier` and `AsyncNotifier` with `@riverpod`. Do not use the legacy `StateNotifier`, `StateProvider` or `ChangeNotifierProvider`. The few providers in `packages/core` are written by hand, so that package needs no build step.
+- The sign-in token is kept in secure storage (`apps/app/lib/session_store.dart`). Never put it in shared preferences.
 - Models are immutable. Order status and roles are enums that match the database names. Handle unknown values without crashing, because the backend may be newer than the installed app.
 - Repositories are interfaces so tests can use fakes.
 - Convert Supabase errors to app errors in `packages/core`. Show translated messages, never raw exception text.
@@ -49,7 +52,7 @@ The root `pubspec.yaml` lists members under `workspace:`. Each member has `resol
 - `Supabase.initialize(url: ..., publishableKey: ...)`. Not the legacy `anonKey`. Never put a secret key in an app.
 - Order state changes only through the backend RPCs.
 - Realtime keeps an open screen fresh. After reconnecting or resuming, fetch again, because events can be missed.
-- Customer sign-in is phone and one-time code. Rider accounts are created by the owner; riders cannot sign themselves up. The rider app refuses any account without an active `rider` role.
+- Customer sign-in is phone and one-time code. Staff accounts are created by the owner; staff cannot sign themselves up. The rider screens refuse any account without an active `rider` role.
 
 ## Rider app: photos and offline work
 
@@ -76,6 +79,7 @@ This is the most important code in the project.
 - The approval screen shows each photo, condition, item price, delivery fee and total, and compares the customer's estimate with the count.
 - Send the revision number the customer saw when confirming. If the backend says it changed, reload and ask again.
 - A notification only opens the order. It never confirms anything, and its text contains no private details.
+- `lib/notifications/`: the bell, the list and the sound. A new backend kind needs a line in `notificationText` and both `.arb` files. The sound is a local notification, so it works only while the app is running.
 
 - The address starts with a pin on the map (`features/map/`). `MAP_TILES` changes the picture server. Search runs on a button press only.
 - `orderKindProvider` switches the whole app between the personal and the business basket.

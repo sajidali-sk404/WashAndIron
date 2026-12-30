@@ -1,0 +1,11 @@
+# Copy to .dev.vars for this computer. Never commit real values.
+SMS_PROVIDER=fake
+# fake, or moyasar with a test secret key below. Automated tests need fake.
+PAYMENT_PROVIDER=fake
+# Fixed sign-in code. Only honoured while SMS_PROVIDER is fake.
+TEST_OTP=123456
+TOKEN_SECRET=change-me-to-a-long-random-text
+GOOGLE_CLIENT_ID=
+GOOGLE_SECRET=
+MOYASAR_SECRET_KEY=
+MOYASAR_WEBHOOK_SECRET=

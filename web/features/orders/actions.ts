@@ -1,9 +1,9 @@
 "use server";
+import { headers } from "next/headers";
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { failure, type Result, success } from "@/lib/errors";
-import { onlinePaymentEnabled } from "@/lib/payments";
-import { callFunction, callRpc } from "@/lib/supabase/rpc";
+import { failure, type Result } from "@/lib/errors";
+import { callRpc, post } from "@/lib/api/server";
 
 const Id = z.guid();
 const valid = (...ids: string[]) => ids.every((id) => Id.safeParse(id).success);
@@ -30,7 +30,7 @@ export async function cancelOrder(orderId: string, reason: string): Promise<Resu
 
 export async function issueDeliveryCode(orderId: string): Promise<Result<string>> {
   if (!valid(orderId)) return failure("invalid_input");
-  return callRpc("issue_delivery_code", { p_order_id: orderId });
+  return callRpc<string>("issue_delivery_code", { p_order_id: orderId });
 }
 
 export async function fileComplaint(id: string, orderId: string, message: string): Promise<Result<unknown>> {
@@ -39,19 +39,17 @@ export async function fileComplaint(id: string, orderId: string, message: string
   return callRpc("file_complaint", { p_id: id, p_order_id: orderId, p_message: text.data });
 }
 
-/**
- * Test mode only. The amount comes from the server and the id is one the fake
- * provider understands; the real provider would answer that it does not exist.
- */
-export async function payInTestMode(orderId: string, paymentId: string): Promise<Result> {
-  if (!onlinePaymentEnabled()) return failure("not_allowed");
-  if (!valid(orderId, paymentId)) return failure("invalid_input");
-  const created = await callFunction<{ amount_halalas: number }>("create-payment", { payment_id: paymentId, order_id: orderId });
-  if (!created.ok) return created;
-  const verified = await callFunction<{ status: string }>("verify-payment", {
-    payment_id: paymentId, provider_payment_id: `fake_paid_${created.data.amount_halalas}_${paymentId}`,
-  });
-  if (!verified.ok) return verified;
-  refresh();
-  return verified.data.status === "paid" ? success(null) : failure("payment_mismatch");
+/** The server decides the amount and gives the provider's payment page. */
+export async function startPayment(orderId: string): Promise<Result<{ url: string }>> {
+  if (!valid(orderId)) return failure("invalid_input");
+  const origin = (await headers()).get("origin") ?? "";
+  const referer = (await headers()).get("referer") ?? "";
+  return post<{ url: string }>("/payments/start", { order_id: orderId, return_to: referer.startsWith(`${origin}/`) ? referer : undefined });
+}
+
+export async function checkPayment(orderId: string): Promise<Result<{ paid: boolean }>> {
+  if (!valid(orderId)) return failure("invalid_input");
+  const result = await post<{ paid: boolean }>("/payments/check", { order_id: orderId });
+  if (result.ok) refresh();
+  return result;
 }

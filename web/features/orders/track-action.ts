@@ -2,7 +2,7 @@
 import { failure, type Result, success } from "@/lib/errors";
 import { parsePhone } from "@/lib/format";
 import type { OrderStatus } from "@/lib/orders";
-import { createClient } from "@/lib/supabase/server";
+import { rpc } from "@/lib/api/server";
 
 export interface Tracked {
   order_number: string;
@@ -19,10 +19,9 @@ export async function trackOrder(number: string, phoneText: string): Promise<Res
   const phone = parsePhone(phoneText);
   if (!phone) return failure("bad_phone");
   if (!/[0-9\u0660-\u0669\u06F0-\u06F9]/.test(number)) return failure("bad_order_number");
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("track_order", { p_order_number: number, p_phone: phone });
-  if (error) return failure("internal_error");
-  const { result, ...order } = data as unknown as Tracked & { result: string };
+  const found = await rpc<Tracked & { result: string }>("track_order", { p_order_number: number, p_phone: phone });
+  if (!found.ok) return failure("internal_error");
+  const { result, ...order } = found.data;
   if (result !== "found") return failure(result === "too_many_tries" ? "too_many_tries" : "order_not_found");
   return success(order);
 }

@@ -6,12 +6,11 @@ import { getCatalogue } from "@/features/catalogue/queries";
 import { ApprovePanel, CancelOrder, ComplaintForm, DeliveryCode, IssueDecision, OrderAgain, PayNow } from "@/features/orders/customer-panels";
 import { IssueFacts, ItemRow, Progress, Totals } from "@/features/orders/order-parts";
 import { addressText, getOrder } from "@/features/orders/queries";
-import { requireUser } from "@/lib/auth/require-role";
-import { clock, dateTime, day, money } from "@/lib/format";
+import { keepStaffOut, requireUser } from "@/lib/auth/require-role";
+import { dateTime, day, money, period } from "@/lib/format";
 import { fill, nameOf } from "@/lib/i18n";
 import { canCancel, isOpen } from "@/lib/orders";
 import { pageContext } from "@/lib/page";
-import { onlinePaymentEnabled } from "@/lib/payments";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/track/[id]">): Promise<Metadata> {
   return { title: (await pageContext(params)).t.track.title };
@@ -21,6 +20,7 @@ type Estimate = { item_type_id: string; quantity: number; unit_price_halalas: nu
 
 export default async function OrderPage({ params }: PageProps<"/[lang]/track/[id]">) {
   const { lang, t } = await pageContext(params);
+  await keepStaffOut(lang);
   const { id } = await params;
   const userId = await requireUser(lang, `/track/${id}`);
   const order = await getOrder(id);
@@ -104,9 +104,7 @@ export default async function OrderPage({ params }: PageProps<"/[lang]/track/[id
             <Card className="space-y-3">
               <h2 className="text-xl">{pay.title}</h2>
               <dl><Row label={pay.due} strong>{money(order.due, lang)}</Row></dl>
-              {order.payment_method === "cash" ? <p className="text-muted">{pay.cashNote}</p>
-                : onlinePaymentEnabled() ? <PayNow key={order.due} orderId={order.id} due={order.due} lang={lang} t={{ pay, common, errors }} />
-                : <p className="text-muted">{pay.unavailable}</p>}
+              <PayNow key={order.due} orderId={order.id} due={order.due} lang={lang} t={{ pay, common, errors }} />
             </Card>
           )}
 
@@ -128,7 +126,7 @@ export default async function OrderPage({ params }: PageProps<"/[lang]/track/[id
           <Card>
             <dl className="space-y-3">
               <Row label={track.service}>{nameOf(order.services, lang)}</Row>
-              <Row label={track.pickup}>{day(order.pickup_date, lang)}{order.time_slots && <><br />{clock(order.time_slots.starts_at, lang)} – {clock(order.time_slots.ends_at, lang)}</>}</Row>
+              <Row label={track.pickup}>{day(order.pickup_date, lang)}{order.time_slots && <><br />{period(order.time_slots.starts_at, order.time_slots.ends_at, lang)}</>}</Row>
               <Row label={track.address}>{addressText(order.address, lang === "ar" ? "، " : ", ") || track.noAddress}</Row>
             </dl>
           </Card>

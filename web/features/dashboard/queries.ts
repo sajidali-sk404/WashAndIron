@@ -1,44 +1,28 @@
 import "server-only";
-import { latinDigits } from "@/lib/format";
+import { read } from "@/lib/api/server";
 import type { OrderStatus } from "@/lib/orders";
-import { createClient } from "@/lib/supabase/server";
 
 export const pageSize = 25;
 
-const listColumns = `id, order_number, status, capture_route, branch_id, pickup_date, total_halalas, created_at, address, business,
-  services(name_ar, name_en), branches(name_ar, name_en), time_slots(starts_at, ends_at),
-  profiles!orders_customer_id_fkey(full_name, phone), rider_jobs(kind, status, rider_id), item_issues(decision)`;
-
-export async function listOrders(filter: { status?: OrderStatus; open?: boolean; search?: string; page: number }) {
-  const supabase = await createClient();
-  let query = supabase.from("orders").select(listColumns).order("created_at", { ascending: false })
-    .range(filter.page * pageSize, filter.page * pageSize + pageSize); // one extra row shows whether more exist
-  if (filter.status) query = query.eq("status", filter.status);
-  else if (filter.open) query = query.not("status", "in", "(delivered,cancelled)");
-  const number = latinDigits(filter.search ?? "").replace(/[^\w-]/g, "");
-  if (number) query = query.ilike("order_number", `%${number}%`);
-  const { data, error } = await query;
-  if (error) throw new Error("orders_unavailable");
-  return { orders: data.slice(0, pageSize), more: data.length > pageSize };
+type Names = { name_ar: string; name_en: string };
+export interface ListedOrder {
+  id: string; order_number: string; status: OrderStatus; capture_route: "door" | "laundry" | null; branch_id: string;
+  pickup_date: string; total_halalas: number; created_at: string; address: unknown; business: unknown;
+  services: Names; branches: Names; time_slots: { starts_at: string; ends_at: string } | null;
+  profiles: { full_name: string | null; phone: string | null } | null;
+  rider_jobs: { kind: "pickup" | "delivery"; status: "active" | "completed" | "cancelled"; rider_id: string }[];
+  item_issues: { decision: string | null }[];
 }
-export type ListedOrder = Awaited<ReturnType<typeof listOrders>>["orders"][number];
+
+export const listOrders = (filter: { status?: OrderStatus; open?: boolean; search?: string; page: number }) =>
+  read<{ orders: ListedOrder[]; more: boolean }>("list_orders", filter);
 
 /** Everything a dispatcher acts on, oldest pickup first. */
 export async function dispatchBoard() {
-  const supabase = await createClient();
-  const [orders, riders, jobs] = await Promise.all([
-    supabase.from("orders").select(listColumns).not("status", "in", "(delivered,cancelled)")
-      .order("pickup_date").order("created_at").limit(300),
-    supabase.from("staff_members").select("user_id, branch_id, profiles(full_name)").eq("role", "rider").eq("active", true),
-    supabase.from("rider_jobs").select("rider_id").eq("status", "active"),
-  ]);
-  if (orders.error || riders.error || jobs.error) throw new Error("dispatch_unavailable");
+  const board = await read<{ orders: ListedOrder[]; riders: { user_id: string; branch_id: string; full_name: string | null; jobs: number }[] }>("dispatch_board");
   return {
-    orders: orders.data,
-    riders: riders.data.map((r) => ({
-      id: r.user_id, branchId: r.branch_id, name: r.profiles?.full_name ?? "",
-      jobs: jobs.data.filter((j) => j.rider_id === r.user_id).length,
-    })),
+    orders: board.orders,
+    riders: board.riders.map((r) => ({ id: r.user_id, branchId: r.branch_id, name: r.full_name ?? "", jobs: r.jobs })),
   };
 }
 export type Rider = Awaited<ReturnType<typeof dispatchBoard>>["riders"][number];
@@ -47,32 +31,15 @@ export type Rider = Awaited<ReturnType<typeof dispatchBoard>>["riders"][number];
 export async function namesOf(ids: (string | null)[]): Promise<Map<string, string>> {
   const unique = [...new Set(ids.filter((id): id is string => Boolean(id)))];
   if (!unique.length) return new Map();
-  const supabase = await createClient();
-  const { data } = await supabase.from("profiles").select("id, full_name").in("id", unique);
-  return new Map((data ?? []).map((p) => [p.id, p.full_name ?? ""]));
+  const found = await read<{ id: string; full_name: string | null }[]>("names_of", { ids: unique });
+  return new Map(found.map((p) => [p.id, p.full_name ?? ""]));
 }
 
 export async function listCustomers(search: string) {
-  const supabase = await createClient();
-  let query = supabase.from("profiles").select("id, full_name, phone, created_at, orders!orders_customer_id_fkey!inner(count)")
-    .order("created_at", { ascending: false }).limit(50);
-  // Only letters, digits and spaces reach the filter text.
-  const text = latinDigits(search).replace(/[^\p{L}\p{N} ]/gu, "").trim();
-  if (text) {
-    const digits = text.replace(/\D/g, "").replace(/^0/, "");
-    query = digits.length >= 3 ? query.like("phone", `%${digits}%`) : query.ilike("full_name", `%${text}%`);
-  }
-  const { data, error } = await query;
-  if (error) throw new Error("customers_unavailable");
-  return data;
+  const found = await read<{ id: string; full_name: string | null; phone: string | null; created_at: string; orders: number }[]>("customers", { search });
+  return found.map((c) => ({ ...c, orders: [{ count: c.orders }] }));
 }
 
-export async function report(from: string, to: string) {
-  const supabase = await createClient();
-  const [rows, branches] = await Promise.all([
-    supabase.rpc("report_summary", { p_from: from, p_to: to }),
-    supabase.from("branches").select("id, name_ar, name_en"),
-  ]);
-  if (rows.error || branches.error) throw new Error("report_unavailable");
-  return rows.data.map((row) => ({ ...row, branch: branches.data.find((b) => b.id === row.branch_id) }));
-}
+export const report = (from: string, to: string) =>
+  read<{ branch_id: string; orders_booked: number; orders_delivered: number; orders_cancelled: number; delivered_total_halalas: number; branch: Names | null }[]>(
+    "report_summary", { p_from: from, p_to: to });

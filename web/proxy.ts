@@ -1,8 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { defaultLocale, hasLocale } from "@/lib/i18n";
-import { updateSession } from "@/lib/supabase/proxy";
 
-// Language redirect and session refresh only. Access is checked in every page,
+// Language redirect only. Access is checked in every page,
 // action and database policy.
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -12,7 +11,7 @@ export async function proxy(request: NextRequest) {
     url.pathname = `/${saved && hasLocale(saved) ? saved : defaultLocale}${pathname === "/" ? "" : pathname}`;
     return NextResponse.redirect(url);
   }
-  return updateSession(request);
+  return NextResponse.next();
 }
 
 export const config = { matcher: ["/((?!_next/|api/|auth/|.*\\.[a-z0-9]+$).*)"] };

@@ -2,10 +2,9 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { hasRole } from "@/lib/auth/require-role";
-import { codeOf, failure, type Result, success } from "@/lib/errors";
+import { failure, type Result, success } from "@/lib/errors";
 import { parsePhone } from "@/lib/format";
-import { callFunction, callRpc } from "@/lib/supabase/rpc";
-import { createClient } from "@/lib/supabase/server";
+import { callRpc, rpc } from "@/lib/api/server";
 
 const Prices = z.object({
   id: z.guid(),
@@ -50,14 +49,8 @@ export async function saveSetting(table: SettingsTable, mode: "add" | "change", 
   if (!(await hasRole("owner"))) return failure("not_allowed");
   const row = tables[table].safeParse(input);
   if (!row.success) return failure("invalid_input");
-  const supabase = await createClient();
-  const { id: rowId, ...values } = row.data;
-  // The table and columns were checked above; the generated types cannot follow a table chosen at run time.
-  const query = supabase.from(table);
-  const { error } = mode === "add"
-    ? await query.insert(row.data as never)
-    : await query.update(values as never).eq("id", rowId);
-  if (error) return failure(["23502", "23505", "23514"].includes(error.code) ? "invalid_input" : codeOf(error));
+  const saved = await rpc("save_setting", { table, mode, values: row.data });
+  if (!saved.ok) return saved;
   refresh();
   return success(null);
 }
@@ -71,7 +64,7 @@ export async function createStaff(input: { phone: string; full_name: string; rol
   const staff = z.object({ full_name: z.string().trim().min(1).max(120), role, branch_id: id.nullable() }).safeParse(input);
   if (!staff.success) return failure("invalid_input");
   const branch_id = staff.data.role === "owner" ? null : staff.data.branch_id;
-  const result = await callFunction("staff-admin", { action: "create", phone, ...staff.data, branch_id });
+  const result = await rpc("create_staff", { phone, ...staff.data, branch_id });
   if (result.ok) refresh();
   return result;
 }
@@ -79,7 +72,7 @@ export async function createStaff(input: { phone: string; full_name: string; rol
 export async function setStaffActive(userId: string, active: boolean): Promise<Result<unknown>> {
   if (!(await hasRole("owner"))) return failure("not_allowed");
   if (!id.safeParse(userId).success || typeof active !== "boolean") return failure("invalid_input");
-  const result = await callFunction("staff-admin", { action: "update", user_id: userId, active });
+  const result = await rpc("update_staff", { user_id: userId, active });
   if (result.ok) refresh();
   return result;
 }

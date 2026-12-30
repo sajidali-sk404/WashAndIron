@@ -9,7 +9,7 @@ import { addressText, mapLink, getOrder } from "@/features/orders/queries";
 import { businessOf } from "@/features/business/queries";
 import { requireRole } from "@/lib/auth/require-role";
 import { access } from "@/lib/auth/staff-pages";
-import { clock, dateTime, day, money, showPhone } from "@/lib/format";
+import { dateTime, day, money, period, showPhone } from "@/lib/format";
 import { nameOf } from "@/lib/i18n";
 import { canCancel } from "@/lib/orders";
 import { pageContext } from "@/lib/page";
@@ -29,10 +29,9 @@ export default async function StaffOrderPage({ params }: PageProps<"/[lang]/dash
     namesOf([...order.events.map((e) => e.actor_id), ...order.rider_jobs.map((j) => j.rider_id)]),
   ]);
   const business = businessOf(order.business);
-  const { dash, track, dispatch, complaint, errors, common, staffStatus, pay } = t;
+  const { dash, track, dispatch, complaint, errors, common, staffStatus } = t;
   // A dispatcher moves orders; items, money and complaints belong to the manager.
   const manages = staff.role !== "dispatcher";
-  const canCash = manages && order.payment_method === "cash" && order.due > 0 && ["ready", "out_for_delivery"].includes(order.status);
   const invoice = order.invoices.find((i) => i.kind === "invoice");
   const canInvoice = !invoice && order.confirmations.length > 0 && !["cancelled", "itemizing", "awaiting_confirmation"].includes(order.status);
 
@@ -59,11 +58,7 @@ export default async function StaffOrderPage({ params }: PageProps<"/[lang]/dash
               </ul>
               <Totals order={order} lang={lang} t={t} />
               <div className="flex flex-wrap gap-2">
-                {canCash && <StaffAction kind="cash" id={order.id} label={`${dash.recordCash}: ${money(order.due, lang)}`} errors={errors} />}
                 {canInvoice && <StaffAction kind="invoice" id={order.id} label={dash.requestInvoice} errors={errors} />}
-                {order.refunds.filter((r) => r.status === "pending" && r.payments?.method === "cash").map((refund) => (
-                  <StaffAction key={refund.id} kind="refund" id={refund.id} label={`${dash.recordRefund}: ${money(refund.amount_halalas, lang)}`} errors={errors} />
-                ))}
               </div>
               {order.invoices.length > 0 && (
                 <dl>{order.invoices.map((i) => (
@@ -107,8 +102,7 @@ export default async function StaffOrderPage({ params }: PageProps<"/[lang]/dash
               {mapLink(order.address) && <Row label={t.map.pinned}><a className="font-bold text-blue underline" href={mapLink(order.address)!} target="_blank" rel="noreferrer">{t.map.open}</a></Row>}
               {order.notes && <Row label={t.order.notes}>{order.notes}</Row>}
               <Row label={track.service}>{nameOf(order.services, lang)}</Row>
-              <Row label={track.pickup}>{day(order.pickup_date, lang)}{order.time_slots && <><br />{clock(order.time_slots.starts_at, lang)} – {clock(order.time_slots.ends_at, lang)}</>}</Row>
-              <Row label={pay.title}>{order.payment_method === "cash" ? t.order.cash : t.order.online}</Row>
+              <Row label={track.pickup}>{day(order.pickup_date, lang)}{order.time_slots && <><br />{period(order.time_slots.starts_at, order.time_slots.ends_at, lang)}</>}</Row>
               {order.rider_jobs.filter((j) => j.status !== "cancelled").map((job) => (
                 <Row key={job.kind} label={job.kind === "pickup" ? `${dash.rider}: ${dash.pickup}` : `${dash.rider}: ${dispatch.deliveryJob}`}>{names.get(job.rider_id) || dash.noRider}</Row>
               ))}

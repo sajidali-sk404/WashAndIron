@@ -5,7 +5,7 @@ import { useAction } from "@/components/use-action";
 import type { Dictionary } from "@/lib/dictionary";
 import { errorText } from "@/lib/errors";
 import { fill } from "@/lib/i18n";
-import { assignRider, closeComplaint, recordCash, recordCashRefund, requestInvoice, sendOut } from "./actions";
+import { assignRider, closeComplaint, requestInvoice, sendOut } from "./actions";
 import type { Rider } from "./queries";
 
 type Errors = Dictionary["errors"];
@@ -33,13 +33,11 @@ export function AssignRider({ orderId, kind, riders, current, t }: {
 
 /** One-click staff actions. The server decides whether each is allowed. */
 export function StaffAction({ kind, id, label, look = "outline", errors }: {
-  kind: "sendOut" | "cash" | "refund" | "invoice"; id: string; label: string; look?: Look; errors: Errors;
+  kind: "sendOut" | "invoice"; id: string; label: string; look?: Look; errors: Errors;
 }) {
   const { pending, code, run } = useAction();
-  const [paymentId] = useState(() => crypto.randomUUID());
   const actions = {
-    sendOut: () => sendOut(id), cash: () => recordCash(paymentId, id),
-    refund: () => recordCashRefund(id), invoice: () => requestInvoice(id),
+    sendOut: () => sendOut(id), invoice: () => requestInvoice(id),
   };
   return (
     <div className="space-y-2">

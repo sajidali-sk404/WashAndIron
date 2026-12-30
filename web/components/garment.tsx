@@ -1,4 +1,4 @@
-import { supabaseUrl } from "@/lib/env";
+import { apiUrl } from "@/lib/env";
 
 const drawings = {
   thobe: { bg: "#8FA6F5", fill: "#FFFFFF", line: "#B9C0D8", shape: "M40 14 Q50 19 60 14 L72 20 L89 53 L78 58 L69 42 L73 91 Q50 95 27 91 L31 42 L22 58 L11 53 L28 20 Z", detail: "M50 17 L50 46 M41 14 L50 23 L59 14" },
@@ -14,7 +14,7 @@ const drawings = {
 // Drawn for types without a photo or a drawing of their own.
 const plain = { bg: "#EDF1FF", fill: "#FFFFFF", line: "#8492B0", shape: drawings.shirt.shape, detail: drawings.shirt.detail };
 
-export const catalogueUrl = (path: string) => `${supabaseUrl}/storage/v1/object/public/catalogue/${path}`;
+export const catalogueUrl = (path: string) => `${apiUrl}/files/catalogue/${path}`;
 
 /** The owner's catalogue image, or a drawing chosen by the English name. Never a pickup photo. */
 export function Garment({ item, alt = "", className = "" }: {

@@ -44,7 +44,9 @@ abstract interface class CustomerRepository {
     required String addressId,
     required PickupSlot slot,
     required String priceListId,
-    required PaymentMethod method,
+
+    /// `HH:MM`, inside the slot.
+    required String time,
     String? notes,
     String? businessId,
   });
@@ -79,11 +81,11 @@ abstract interface class CustomerRepository {
   Future<String> deliveryCode(String orderId);
   Future<void> complain(String id, String orderId, String message);
 
-  /// Creates the payment on the server and returns the amount it decided.
-  Future<int> createPayment(String paymentId, String orderId);
+  /// The payment page for what is still owed. The server decides the amount.
+  Future<Uri> startPayment(String orderId);
 
-  /// Asks the server to check the payment with the provider.
-  Future<bool> verifyPayment(String paymentId, String providerPaymentId);
+  /// Asks the server to check with the provider. True when nothing is owed.
+  Future<bool> checkPayment(String orderId);
 }
 
 abstract interface class PhotoRepository {
@@ -106,9 +108,6 @@ abstract interface class RiderRepository {
 
   /// What the customer still owes, in halalas. Zero when already paid.
   Future<int> amountDue(String orderId);
-
-  /// Returns the amount recorded, in halalas.
-  Future<int> recordCash(String paymentId, String orderId);
 
   /// Throws an AppError with the backend's reason when refused.
   Future<void> completeDelivery(String orderId, String code);

@@ -1,11 +1,8 @@
-import { createServerClient } from "@supabase/ssr";
-import { createClient } from "@supabase/supabase-js";
-import { expect, type Page, test } from "@playwright/test";
-import { readFileSync } from "node:fs";
-import ar from "../dictionaries/ar.json";
-import en from "../dictionaries/en.json";
+import { expect, type Page } from "@playwright/test";
+import ar from "../dictionaries/ar.json" with { type: "json" };
+import en from "../dictionaries/en.json" with { type: "json" };
 import { site } from "../playwright.config";
-import { as, noSidewaysScroll, offlineMap } from "./helpers";
+import { as, noSidewaysScroll, offlineMap, test, patient, post, rpc, pickTime } from "./helpers";
 
 // Run with PLACES_PROVIDER=fake: every search finds one place in Olaya.
 const book = (page: Page, text: string) => page.getByRole("button", { name: text }).filter({ visible: true }).click();
@@ -86,7 +83,7 @@ test("a business orders 500 pieces in its own basket, and a guest tracks the ord
   await page.getByRole("list", { name: en.map.results }).getByRole("button").click();
   await page.getByRole("button", { name: en.map.confirm }).click();
   await page.getByRole("button", { name: en.common.save, exact: true }).click();
-  await page.locator("fieldset").last().getByRole("button").first().click();
+  await pickTime(page, en);
   await page.getByRole("button", { name: en.common.next }).click();
   await page.getByRole("button", { name: en.order.confirm }).click();
   await expect(page).toHaveURL(/track\/[0-9a-f-]{36}$/);
@@ -105,7 +102,7 @@ test("a business orders 500 pieces in its own basket, and a guest tracks the ord
   await card.getByRole("link", { name: number }).click();
   await expect(dispatcher.getByRole("link", { name: en.map.open })).toHaveAttribute("href", /query=24\.69,46\.685$/);
 
-  const guest = await (await browser.newContext()).newPage();
+  const guest = patient(await (await browser.newContext()).newPage());
   await guest.goto("/en/track");
   await guest.getByLabel(en.track.number).fill(number);
   await guest.getByLabel(en.auth.phone).fill("0500000101");
@@ -120,20 +117,12 @@ test("a business orders 500 pieces in its own basket, and a guest tracks the ord
 });
 
 test("a Google account adds a mobile number before booking", async ({ browser }) => {
-  const read = (file: string) => Object.fromEntries(readFileSync(file, "utf8").split(/\r?\n/).filter((l) => /^[A-Z]/.test(l) && l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).replace(/^(["'])(.*)\1$/, "$2")]));
-  const env = { ...read("../supabase/local/.env"), ...read(".env.local") };
-  const url = env.NEXT_PUBLIC_SUPABASE_URL;
-  // Google itself cannot run here, so the server makes the same kind of account: an email and no phone.
-  const admin = createClient(url, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+  // Google itself cannot run here, so the backend makes the same kind of account: an email and no phone.
   const email = `google.${Date.now()}@example.com`;
-  const made = await admin.auth.admin.createUser({ email, email_confirm: true, user_metadata: { full_name: "Test Google Name" } });
-  const link = await admin.auth.admin.generateLink({ type: "magiclink", email });
-  const jar: { name: string; value: string }[] = [];
-  const session = createServerClient(url, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, { cookies: { getAll: () => jar, setAll: (list) => { jar.push(...list); } } });
-  expect((await session.auth.verifyOtp({ token_hash: link.data.properties!.hashed_token, type: "email" })).error).toBeNull();
+  const session = await rpc(post("/dev/google", { sub: email, email, name: "Test Google Name" }));
   const context = await browser.newContext();
-  await context.addCookies(jar.map(({ name, value }) => ({ name, value, url: site })));
-  const page = await context.newPage();
+  await context.addCookies([{ name: "wi_session", value: session.token, url: site }, { name: "wi_name", value: encodeURIComponent("Test Google Name"), url: site }]);
+  const page = patient(await context.newPage());
   await page.goto("/en/order");
   await page.getByRole("button", { name: "Add Thobe" }).click();
   // This is where Google returns to after "Book order".
@@ -141,19 +130,22 @@ test("a Google account adds a mobile number before booking", async ({ browser })
   await expect(page.getByRole("heading", { name: en.auth.addPhone })).toBeVisible();
   await page.getByLabel(en.auth.phone).fill("0500000101");
   await page.getByRole("button", { name: en.auth.send }).click();
+  // Only someone who can read that number's code learns that it is taken.
+  await page.getByLabel(en.auth.code).fill("123456");
+  await page.getByRole("button", { name: en.auth.verify }).click();
   await expect(page.getByText(en.errors.phone_taken)).toBeVisible();
+  await page.getByRole("button", { name: en.auth.change }).click();
   await signIn(page, "0500000106");
   await expect(page.getByLabel(en.auth.name)).toHaveValue("Test Google Name");
   await page.getByRole("button", { name: en.auth.create }).click();
   await expect(page.getByRole("heading", { name: en.order.where })).toBeVisible();
   await page.goto("/en/account");
   await expect(page.getByText(email)).toBeVisible();
-  await admin.auth.admin.deleteUser(made.data.user!.id);
 });
 
 test("Continue with Google goes to Google and explains a failure", async ({ page }) => {
   let asked = "";
-  await page.route("**/auth/v1/authorize**", (route) => {
+  await page.route("**/auth/google?**", (route) => {
     asked = route.request().url();
     return route.fulfill({ status: 303, headers: { Location: `${site}/auth/callback?error=access_denied&next=%2Fen%2Forder%3Fresume%3D1` } });
   });
@@ -164,8 +156,8 @@ test("Continue with Google goes to Google and explains a failure", async ({ page
   await expect(page).toHaveURL(/\/en\/login\?problem=google$/);
   await expect(page.getByText(en.errors.google_failed)).toBeVisible();
   const query = new URL(asked).searchParams;
-  expect(query.get("provider")).toBe("google");
-  expect(query.get("redirect_to")).toBe(`${site}/auth/callback?next=%2Fen%2Forder%3Fresume%3D1`);
+  expect(query.get("challenge")).toMatch(/^[0-9a-f]{64}$/);
+  expect(query.get("redirect")).toBe(`${site}/auth/callback?next=%2Fen%2Forder%3Fresume%3D1`);
   await page.goto("/en/order");
   await expect(page.getByLabel("Quantity of Thobe")).toHaveValue("1");
 });

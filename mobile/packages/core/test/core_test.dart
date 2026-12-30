@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:core/core.dart';
 import 'package:core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
   group('money', () {
@@ -127,46 +126,16 @@ void main() {
 
   group('errors', () {
     String code(Object e) => toAppError(e).code;
-    test('backend codes pass through', () {
-      expect(
-        code(const PostgrestException(message: 'slot_full', code: 'P0001')),
-        'slot_full',
-      );
-      expect(
-        code(const PostgrestException(message: 'whatever', code: '42501')),
-        'not_allowed',
-      );
-      expect(
-        code(
-          const PostgrestException(message: 'JWT expired', code: 'PGRST301'),
-        ),
-        'session_expired',
-      );
-      expect(
-        code(
-          const FunctionException(
-            status: 409,
-            details: {'code': 'nothing_due'},
-          ),
-        ),
-        'nothing_due',
-      );
+    test('server codes are named as the apps translate them', () {
+      expect(appCode('slot_full'), 'slot_full');
+      expect(appCode('bad_code'), 'wrong_otp');
+      expect(appCode('too_many_codes'), 'rate_limited');
+      expect(appCode('signed_out'), 'session_expired');
     });
     test('connection problems are recognised', () {
       expect(code(const SocketException('x')), 'network');
       expect(code(TimeoutException('x')), 'network');
-      expect(code(const StorageException('x', statusCode: '503')), 'network');
-    });
-    test('an upload that already arrived is recognised', () {
-      expect(
-        code(
-          const StorageException(
-            'The resource already exists',
-            statusCode: '409',
-          ),
-        ),
-        'already_exists',
-      );
+      expect(code(const WebSocketException('x')), 'network');
     });
     test('unknown failures never leak their text', () {
       expect(code(StateError('secret +966500000103')), 'unknown');

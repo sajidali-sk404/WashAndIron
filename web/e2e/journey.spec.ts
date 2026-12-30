@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
-import ar from "../dictionaries/ar.json";
-import en from "../dictionaries/en.json";
-import { as, listAtDoor, people, photo, riderApi, rpc } from "./helpers";
+import { expect } from "@playwright/test";
+import ar from "../dictionaries/ar.json" with { type: "json" };
+import en from "../dictionaries/en.json" with { type: "json" };
+import { as, listAtDoor, people, photo, riderApi, rpc, test, pickTime } from "./helpers";
 
 test("a guest fills a basket, signs in only to book, and the order is delivered (Arabic)", async ({ browser, page }) => {
   await page.goto("/");
@@ -28,7 +28,7 @@ test("a guest fills a basket, signs in only to book, and the order is delivered 
   await page.getByLabel(ar.auth.code).fill("123456");
   await page.getByRole("button", { name: ar.auth.verify }).click();
 
-  await page.locator("fieldset").last().getByRole("button").first().click();
+  await pickTime(page, ar);
   await page.getByRole("button", { name: ar.common.next }).click();
   await expect(page.getByText("29 ريال")).toBeVisible();
   await page.getByRole("button", { name: ar.order.confirm }).click();
@@ -90,13 +90,16 @@ test("a guest fills a basket, signs in only to book, and the order is delivered 
   await dispatcher.goto("/en/dashboard/dispatch");
   await card.getByRole("combobox").selectOption({ index: 1 });
   await card.getByRole("button", { name: en.dispatch.assign }).click();
+  // Nothing leaves before it is paid. The fake provider's payment page comes straight back.
+  await page.reload();
+  await page.getByRole("button", { name: /ادفع/ }).click();
+  await expect(page.getByRole("button", { name: /ادفع/ })).toHaveCount(0);
   await card.getByRole("button", { name: en.dispatch.send }).click();
   await expect(card.getByText(en.staffStatus.out_for_delivery)).toBeVisible();
 
   await page.getByRole("button", { name: ar.delivery.show }).click();
   const code = (await page.locator("output").innerText()).trim();
   expect(code).toMatch(/^\d{6}$/);
-  expect(await rpc(rider.rpc("record_cash_payment", { p_payment_id: crypto.randomUUID(), p_order_id: order }))).toBe(2100);
   expect(await rpc(rider.rpc("complete_delivery", { p_order_id: order, p_code: code }))).toEqual({ ok: true });
   await expect(page.locator("header").getByText(ar.status.delivered)).toBeVisible();
 
@@ -119,8 +122,7 @@ test("sealed bags are photographed at the laundry and paid online (English)", as
   await page.getByRole("button", { name: /Express/ }).click();
   await page.getByRole("button", { name: "Add Bisht" }).click();
   await page.getByRole("button", { name: en.order.book }).filter({ visible: true }).click();
-  await page.locator("fieldset").last().getByRole("button").first().click();
-  await page.getByText(en.order.online, { exact: true }).click();
+  await pickTime(page, en);
   await page.getByRole("button", { name: en.common.next }).click();
   await page.getByRole("button", { name: en.order.confirm }).click();
   await expect(page).toHaveURL(/track\/[0-9a-f-]{36}$/);
@@ -171,7 +173,7 @@ test("an order can be cancelled before pickup", async ({ browser }) => {
   await page.goto("/en/order");
   await page.getByRole("button", { name: "Add Abaya" }).click();
   await page.getByRole("button", { name: en.order.book }).filter({ visible: true }).click();
-  await page.locator("fieldset").last().getByRole("button").last().click();
+  await pickTime(page, en);
   await page.getByRole("button", { name: en.common.next }).click();
   await page.getByRole("button", { name: en.order.confirm }).click();
   await page.getByRole("button", { name: en.track.cancel }).click();

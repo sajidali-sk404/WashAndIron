@@ -5,7 +5,7 @@ import { Badge, buttonClass, Empty, Ltr } from "@/components/ui";
 import { TrackForm } from "@/features/orders/track-form";
 import { getMyOrders } from "@/features/orders/queries";
 import { businessOf } from "@/features/business/queries";
-import { getUserId } from "@/lib/auth/require-role";
+import { getUserId, keepStaffOut } from "@/lib/auth/require-role";
 import { day, money } from "@/lib/format";
 import { fill, nameOf } from "@/lib/i18n";
 import { isOpen } from "@/lib/orders";
@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/track">): 
 
 export default async function TrackPage({ params }: PageProps<"/[lang]/track">) {
   const { lang, t } = await pageContext(params);
+  await keepStaffOut(lang);
   const userId = await getUserId();
   if (!userId) {
     const { track, auth, status, errors, common } = t;

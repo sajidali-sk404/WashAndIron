@@ -74,12 +74,24 @@ ThemeData brandTheme() {
       toolbarHeight: 64,
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(56),
-        shape: const StadiumBorder(),
-        textStyle: text.labelLarge,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      ),
+      style:
+          FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(56),
+            shape: const StadiumBorder(),
+            textStyle: text.labelLarge,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          ).copyWith(
+            elevation: WidgetStateProperty.resolveWith(
+              (s) =>
+                  s.contains(WidgetState.disabled) ||
+                      s.contains(WidgetState.pressed)
+                  ? 0
+                  : 4,
+            ),
+            shadowColor: WidgetStatePropertyAll(
+              Brand.blue.withValues(alpha: 0.45),
+            ),
+          ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(

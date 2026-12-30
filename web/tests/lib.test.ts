@@ -4,7 +4,7 @@ import en from "@/dictionaries/en.json";
 import { maxQuantity, parseBasket } from "@/features/basket/store";
 import { estimate } from "@/features/basket/estimate";
 import type { Catalogue } from "@/features/catalogue/queries";
-import { codeOf, errorText } from "@/lib/errors";
+import { errorText } from "@/lib/errors";
 import { clock, day, money, moneyInput, parseMoney, parsePhone, riyadhDate } from "@/lib/format";
 import { fill, safeNext } from "@/lib/i18n";
 import { canCancel, latestPhotos, stepsFor } from "@/lib/orders";
@@ -74,9 +74,6 @@ describe("return links", () => {
 
 describe("errors", () => {
   it("keeps private details out", () => {
-    expect(codeOf({ code: "P0001", message: "slot_full" })).toBe("slot_full");
-    expect(codeOf({ code: "42501", message: "permission denied for table orders" })).toBe("not_allowed");
-    expect(codeOf({ code: "23505", message: "Key (phone)=(+966…) exists" })).toBe("internal_error");
     expect(errorText("unknown_code", en.errors)).toBe(en.errors.internal_error);
   });
 });

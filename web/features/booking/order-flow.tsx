@@ -6,7 +6,7 @@ import { Button, Card, Field, inputClass, Notice, Row } from "@/components/ui";
 import { useAction } from "@/components/use-action";
 import type { Dictionary } from "@/lib/dictionary";
 import { errorText } from "@/lib/errors";
-import { clock, day, latinDigits, money } from "@/lib/format";
+import { clock, day, latinDigits, money, period } from "@/lib/format";
 import { fill, type Locale, nameOf } from "@/lib/i18n";
 import { AddressForm, type Zone } from "../account/address-form";
 import type { Address } from "../account/queries";
@@ -20,8 +20,8 @@ import { bookOrder, findSlots, type Slot } from "./actions";
 type Step = "basket" | "signin" | "company" | "details" | "review";
 type Texts = Pick<Dictionary, "order" | "auth" | "account" | "common" | "errors" | "home" | "map" | "business">;
 
-export function OrderFlow({ lang, catalogue, addresses, zones, missing, signedIn, onlinePayment, google, kind = "personal", organizationId = null, resume = false, t }: {
-  lang: Locale; catalogue: Catalogue; addresses: Address[]; zones: Zone[]; onlinePayment: boolean;
+export function OrderFlow({ lang, catalogue, addresses, zones, missing, signedIn, google, kind = "personal", organizationId = null, resume = false, t }: {
+  lang: Locale; catalogue: Catalogue; addresses: Address[]; zones: Zone[];
   /** What the account still needs before it can book. */
   missing: "phone" | "name" | null; signedIn: boolean; google: boolean;
   kind?: BasketKind; organizationId?: string | null;
@@ -40,14 +40,18 @@ export function OrderFlow({ lang, catalogue, addresses, zones, missing, signedIn
   const [chosenAddress, setChosenAddress] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [slots, setSlots] = useState<{ zone: string; list: Slot[] } | null>(null);
-  const [slot, setSlot] = useState<Slot | null>(null);
-  const [payment, setPayment] = useState<"cash" | "online">("cash");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
   const [notes, setNotes] = useState("");
   const [priceChanged, setPriceChanged] = useState(false);
   const { pending, code, run, setCode } = useAction();
 
   const address = addresses.find((a) => a.id === chosenAddress) ?? addresses[0];
   const zoneId = address?.zone_id;
+  // The open periods of the typed day; the server checks the time again.
+  const open = slots && slots.zone === zoneId ? slots.list : [];
+  const openDay = open.filter((s) => s.pickup_date === date);
+  const slot = time ? openDay.find((s) => time >= s.starts_at.slice(0, 5) && (s.ends_at <= s.starts_at || time <= s.ends_at.slice(0, 5))) : undefined;
   const { order, common } = t;
 
   useEffect(() => {
@@ -78,8 +82,8 @@ export function OrderFlow({ lang, catalogue, addresses, zones, missing, signedIn
     const service = priced.service;
     const result = await run(() => bookOrder({
       orderId, serviceId: service.id, items: priced.lines.map((l) => ({ item_type_id: l.id, quantity: l.quantity })),
-      addressId: address.id, slotId: slot.slot_id, pickupDate: slot.pickup_date,
-      priceListId: catalogue.priceListId, paymentMethod: payment, notes,
+      addressId: address.id, slotId: slot.slot_id, pickupDate: slot.pickup_date, pickupTime: time,
+      priceListId: catalogue.priceListId, notes,
       organizationId: kind === "business" ? organization : null,
     }));
     if (result.ok) {
@@ -90,7 +94,7 @@ export function OrderFlow({ lang, catalogue, addresses, zones, missing, signedIn
       setPriceChanged(true);
       router.refresh();
     } else if (result.code === "slot_full" || result.code === "slot_unavailable") {
-      setSlot(null);
+      setTime("");
       setSlots(null);
       setStep("details");
     } else if (result.code === "signed_out" || result.code === "profile_incomplete") {
@@ -133,7 +137,6 @@ export function OrderFlow({ lang, catalogue, addresses, zones, missing, signedIn
   }
 
   if (step === "details" || step === "company") {
-    const days = [...new Set(slots?.list.map((s) => s.pickup_date))];
     return (
       <div className="mx-auto max-w-2xl space-y-5">
         <h1 className="text-3xl">{fill(order.step, { n: 2 })}</h1>
@@ -141,42 +144,39 @@ export function OrderFlow({ lang, catalogue, addresses, zones, missing, signedIn
           <h2 className="text-xl">{order.where}</h2>
           <div role="radiogroup" aria-label={order.where} className="space-y-2">
             {addresses.map((a) => (
-              <Choice key={a.id} name="address" checked={a.id === address?.id} onChange={() => { setChosenAddress(a.id); setSlot(null); }}
+              <Choice key={a.id} name="address" checked={a.id === address?.id} onChange={() => { setChosenAddress(a.id); setTime(""); }}
                 title={a.label ?? nameOf(a.zones, lang)} text={[a.district, a.street].join(lang === "ar" ? "، " : ", ")} />
             ))}
           </div>
           {adding || addresses.length === 0
-            ? <AddressForm lang={lang} zones={zones} t={t} onSaved={(id) => { setChosenAddress(id); setSlot(null); setAdding(false); }} onCancel={addresses.length ? () => setAdding(false) : undefined} />
+            ? <AddressForm lang={lang} zones={zones} t={t} onSaved={(id) => { setChosenAddress(id); setTime(""); setAdding(false); }} onCancel={addresses.length ? () => setAdding(false) : undefined} />
             : <Button look="outline" onClick={() => setAdding(true)}>{order.addAddress}</Button>}
         </Card>
         <Card className="space-y-4">
           <h2 className="text-xl">{order.when}</h2>
           {!zoneId ? <p className="text-muted">{order.chooseAddressFirst}</p>
             : slots?.zone !== zoneId ? (!code && <p className="text-muted">{common.loading}</p>)
-            : days.length === 0 ? <p className="text-muted">{order.noSlots}</p>
-            : days.map((date) => (
-              <fieldset key={date} className="space-y-2">
-                <legend className="font-bold">{day(date, lang)}</legend>
-                <div className="flex flex-wrap gap-2">
-                  {slots.list.filter((s) => s.pickup_date === date).map((s) => {
-                    const active = slot?.slot_id === s.slot_id && slot.pickup_date === date;
-                    return (
-                      <button key={s.slot_id} type="button" aria-pressed={active} onClick={() => setSlot(s)}
-                        className="min-h-12 rounded-full border-2 border-line px-5 font-bold aria-pressed:border-blue aria-pressed:bg-sky">
-                        {clock(s.starts_at, lang)} – {clock(s.ends_at, lang)}
-                      </button>
-                    );
-                  })}
+            : open.length === 0 ? <p className="text-muted">{order.noSlots}</p>
+            : (
+              <>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label={order.date}>
+                    <input type="date" className={inputClass} value={date} min={open[0].pickup_date} max={open[open.length - 1].pickup_date}
+                      onChange={(e) => setDate(e.target.value)} />
+                  </Field>
+                  <Field label={order.time}>
+                    <input type="time" className={inputClass} value={time} onChange={(e) => setTime(e.target.value)} />
+                  </Field>
                 </div>
-              </fieldset>
-            ))}
+                {date && openDay.length === 0 && <Notice tone="error">{order.closedDay}</Notice>}
+                {openDay.length > 0 && <p className="text-muted">{fill(order.openHours, { hours: openDay.map((s) => period(s.starts_at, s.ends_at, lang)).join(lang === "ar" ? "، " : ", ") })}</p>}
+                {openDay.length > 0 && time && !slot && <Notice tone="error">{order.outsideHours}</Notice>}
+              </>
+            )}
         </Card>
         <Card className="space-y-4">
           <h2 className="text-xl">{order.payment}</h2>
-          <div role="radiogroup" aria-label={order.payment} className="space-y-2">
-            <Choice name="payment" checked={payment === "cash"} onChange={() => setPayment("cash")} title={order.cash} text={order.cashText} />
-            {onlinePayment && <Choice name="payment" checked={payment === "online"} onChange={() => setPayment("online")} title={order.online} text={order.onlineText} />}
-          </div>
+          <p><strong className="block">{order.online}</strong><span className="text-muted">{order.onlineText}</span></p>
           <Field label={order.notes} hint={common.optional}>
             <textarea className={inputClass} rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </Field>
@@ -212,8 +212,8 @@ export function OrderFlow({ lang, catalogue, addresses, zones, missing, signedIn
         <Card>
           <dl className="space-y-3">
             <Row label={order.where}>{address.label ?? nameOf(address.zones, lang)}</Row>
-            <Row label={order.when}>{day(slot.pickup_date, lang)}<br />{clock(slot.starts_at, lang)} – {clock(slot.ends_at, lang)}</Row>
-            <Row label={order.payment}>{payment === "cash" ? order.cash : order.online}</Row>
+            <Row label={order.when}>{day(slot.pickup_date, lang)}<br />{clock(time, lang)}</Row>
+            <Row label={order.payment}>{order.online}</Row>
           </dl>
         </Card>
         {!priceChanged && problem}
@@ -249,7 +249,7 @@ export function OrderFlow({ lang, catalogue, addresses, zones, missing, signedIn
               const quantity = basket.items[item.id] ?? 0;
               const name = nameOf(item, lang);
               return (
-                <li key={item.id} className="flex items-center gap-3 rounded-3xl bg-white p-3">
+                <li key={item.id} className="lift flex items-center gap-3 rounded-3xl bg-white p-3">
                   <Garment item={item} className={`flex-none ${kind === "business" ? "w-11 sm:w-16" : "w-16"}`} />
                   <div className="min-w-0 flex-1">
                     <strong className="block">{name}</strong>

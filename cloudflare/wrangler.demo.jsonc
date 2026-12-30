@@ -1,0 +1,22 @@
+// The online demo: invented data only. No R2, so photos are kept in the database, and sign-in uses one
+// secret code (TEST_OTP). Deploy with `npm run deploy:demo`. wrangler.jsonc is the real setup.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "washandiron-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": { "bindings": [{ "name": "DB", "class_name": "Laundry" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Laundry"] }],
+  // Every minute: send queued work. 00:30 UTC (03:30 in Riyadh): photo retention.
+  "triggers": { "crons": ["* * * * *", "30 0 * * *"] },
+  "observability": { "enabled": false },
+  "vars": {
+    "SMS_PROVIDER": "demo",
+    "PAYMENT_PROVIDER": "moyasar",
+    "PLACES_PROVIDER": "photon",
+    // Comma separated origins the website runs on.
+    "WEB_ORIGINS": "https://washandiron.sajidali-sk404.workers.dev",
+    "APP_REDIRECTS": "com.washandiron.customer://sign-in"
+  }
+}

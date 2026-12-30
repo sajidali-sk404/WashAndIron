@@ -1,8 +1,7 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { read } from "@/lib/api/server";
 
 export async function getCustomer(id: string) {
-  const supabase = await createClient();
-  const { data } = await supabase.from("profiles").select("full_name, phone").eq("id", id).maybeSingle();
-  return data;
+  const [person] = await read<{ full_name: string | null; phone: string | null }[]>("names_of", { ids: [id] });
+  return person ?? null;
 }

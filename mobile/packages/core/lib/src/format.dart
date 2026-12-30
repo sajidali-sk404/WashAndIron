@@ -99,8 +99,11 @@ abstract final class Fmt {
     return '$hour$minutes $half';
   }
 
+  /// A period, or one time when both ends are the same.
   static String slot(String from, String to, {required bool arabic}) =>
-      '${clock(from, arabic: arabic)} - ${clock(to, arabic: arabic)}';
+      from == to
+      ? clock(from, arabic: arabic)
+      : '${clock(from, arabic: arabic)} - ${clock(to, arabic: arabic)}';
 
   /// A moment, shown in Riyadh time (UTC+3 all year).
   static String moment(DateTime at, {required bool arabic}) {

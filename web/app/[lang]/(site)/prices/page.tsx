@@ -5,6 +5,7 @@ import { buttonClass, Empty } from "@/components/ui";
 import { getCatalogue } from "@/features/catalogue/queries";
 import { money } from "@/lib/format";
 import { fill, nameOf } from "@/lib/i18n";
+import { keepStaffOut } from "@/lib/auth/require-role";
 import { pageContext } from "@/lib/page";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/prices">): Promise<Metadata> {
@@ -13,6 +14,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/prices">):
 
 export default async function PricesPage({ params }: PageProps<"/[lang]/prices">) {
   const { lang, t } = await pageContext(params);
+  await keepStaffOut(lang);
   const catalogue = await getCatalogue();
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 pt-8">
@@ -22,7 +24,7 @@ export default async function PricesPage({ params }: PageProps<"/[lang]/prices">
         <>
           <ul className="space-y-3">
             {catalogue.items.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-center gap-4 rounded-3xl bg-white p-3">
+              <li key={item.id} className="lift reveal flex flex-wrap items-center gap-4 rounded-3xl bg-white p-3">
                 <Garment item={item} className="w-16" />
                 <h2 className="min-w-24 flex-1 text-lg">{nameOf(item, lang)}</h2>
                 <dl className="grid w-full grid-cols-3 gap-2 sm:w-auto sm:min-w-96">

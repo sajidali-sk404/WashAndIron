@@ -1,19 +1,18 @@
 "use server";
 import { refresh } from "next/cache";
 import { z } from "zod";
+import { cookies } from "next/headers";
+import { callRpc, post, rpc } from "@/lib/api/server";
 import { getUserId } from "@/lib/auth/require-role";
-import { codeOf, failure, type Result, success } from "@/lib/errors";
-import { callRpc } from "@/lib/supabase/rpc";
-import { createClient } from "@/lib/supabase/server";
+import { sessionCookie } from "@/lib/env";
+import { failure, type Result, success } from "@/lib/errors";
 
 export async function saveName(input: string): Promise<Result> {
-  const userId = await getUserId();
-  if (!userId) return failure("signed_out");
+  if (!(await getUserId())) return failure("signed_out");
   const name = z.string().trim().min(1).max(120).safeParse(input);
   if (!name.success) return failure("bad_name");
-  const supabase = await createClient();
-  const { error } = await supabase.from("profiles").update({ full_name: name.data }).eq("id", userId);
-  if (error) return failure(codeOf(error));
+  const result = await rpc("update_profile", { full_name: name.data });
+  if (!result.ok) return result;
   refresh();
   return success(null);
 }
@@ -32,38 +31,33 @@ const AddressInput = z.object({
 });
 
 export async function addAddress(input: z.input<typeof AddressInput>): Promise<Result<{ id: string }>> {
-  const userId = await getUserId();
-  if (!userId) return failure("signed_out");
+  if (!(await getUserId())) return failure("signed_out");
   const address = AddressInput.safeParse(input);
   if (!address.success) return failure("invalid_input");
-  const supabase = await createClient();
-  const { error } = await supabase.from("addresses").insert({ ...address.data, customer_id: userId });
   // The id comes from the browser, so a repeated request hits the same row.
-  if (error && error.code !== "23505") return failure(codeOf(error));
+  const result = await rpc("add_address", address.data);
+  if (!result.ok) return result;
   refresh();
   return success({ id: address.data.id });
 }
 
 export async function removeAddress(id: string): Promise<Result> {
-  const userId = await getUserId();
-  if (!userId) return failure("signed_out");
+  if (!(await getUserId())) return failure("signed_out");
   if (!z.guid().safeParse(id).success) return failure("invalid_input");
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("addresses").update({ deleted_at: new Date().toISOString() }).eq("id", id).eq("customer_id", userId);
-  if (error) return failure(codeOf(error));
+  const result = await rpc("remove_address", { p_id: id });
+  if (!result.ok) return result;
   refresh();
   return success(null);
 }
 
 export async function signOut(): Promise<Result> {
-  const supabase = await createClient();
-  await supabase.auth.signOut({ scope: "local" });
+  await post("/auth/signout");
+  (await cookies()).delete(sessionCookie);
   return success(null);
 }
 
 export async function deleteAccount(): Promise<Result> {
-  const result = await callRpc("delete_account", undefined as never);
+  const result = await callRpc("delete_account");
   if (!result.ok) return result;
   await signOut();
   return success(null);

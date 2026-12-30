@@ -7,6 +7,7 @@ import { businessOf, getBusiness } from "@/features/business/queries";
 import { getMyOrders } from "@/features/orders/queries";
 import { day, money } from "@/lib/format";
 import { fill, nameOf } from "@/lib/i18n";
+import { keepStaffOut } from "@/lib/auth/require-role";
 import { pageContext } from "@/lib/page";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/business">): Promise<Metadata> {
@@ -16,6 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/business">
 /** The business side of the site: its own sign-in, details, basket and orders. */
 export default async function BusinessPage({ params }: PageProps<"/[lang]/business">) {
   const { lang, t } = await pageContext(params);
+  await keepStaffOut(lang);
   const { business: text, common, errors } = t;
   const profile = await getProfile();
   const ready = profile && !missingFrom(profile);

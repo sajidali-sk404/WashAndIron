@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:uuid/uuid.dart';
 
-import 'errors.dart';
-
 String newId() => const Uuid().v4();
 
 /// The current value, then every change. It listens before it reads, so a change
@@ -50,28 +48,4 @@ class NoPushService implements PushService {
   Future<void> register(String userId) async {}
   @override
   Future<void> unregister() async {}
-}
-
-/// Takes the customer through paying and returns the provider's payment id.
-/// The backend then asks the provider what was really paid.
-abstract interface class PaymentGateway {
-  /// True when no real money moves.
-  bool get isTest;
-  Future<String> pay({required String paymentId, required int amountHalalas});
-}
-
-/// Development only. Works with `PAYMENT_PROVIDER=fake` on the backend.
-class FakePaymentGateway implements PaymentGateway {
-  const FakePaymentGateway({this.succeeds = true});
-  final bool succeeds;
-  @override
-  bool get isTest => true;
-  @override
-  Future<String> pay({
-    required String paymentId,
-    required int amountHalalas,
-  }) async {
-    if (!succeeds) throw const AppError('payment_failed');
-    return 'fake_paid_${amountHalalas}_$paymentId';
-  }
 }

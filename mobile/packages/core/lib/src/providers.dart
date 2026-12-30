@@ -2,23 +2,24 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'api_client.dart';
+import 'api_repositories.dart';
 import 'models.dart';
 import 'platform.dart';
 import 'repositories.dart';
-import 'supabase_repositories.dart';
 
 // Plain providers for the pieces both apps share. Tests replace them with fakes.
-final supabaseProvider = Provider((_) => Supabase.instance.client);
+/// Overridden in `main` with the address of the backend.
+final apiProvider = Provider<ApiClient>((_) => throw UnimplementedError());
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => SupabaseAuthRepository(ref.watch(supabaseProvider)),
+  (ref) => ApiAuthRepository(ref.watch(apiProvider)),
 );
 final catalogueRepositoryProvider = Provider<CatalogueRepository>(
-  (ref) => SupabaseCatalogueRepository(ref.watch(supabaseProvider)),
+  (ref) => ApiCatalogueRepository(ref.watch(apiProvider)),
 );
 final photoRepositoryProvider = Provider<PhotoRepository>(
-  (ref) => SupabasePhotoRepository(ref.watch(supabaseProvider)),
+  (ref) => ApiPhotoRepository(ref.watch(apiProvider)),
 );
 final pushServiceProvider = Provider<PushService>((_) => const NoPushService());
 

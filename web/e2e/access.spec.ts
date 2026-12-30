@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
-import ar from "../dictionaries/ar.json";
-import en from "../dictionaries/en.json";
-import { as, bookOne, noSidewaysScroll, type Person, photo } from "./helpers";
+import { expect } from "@playwright/test";
+import ar from "../dictionaries/ar.json" with { type: "json" };
+import en from "../dictionaries/en.json" with { type: "json" };
+import { as, bookOne, noSidewaysScroll, type Person, photo, test, patient } from "./helpers";
 
 const pages = {
   "/dashboard": ["owner", "manager", "dispatcher"],
@@ -33,6 +33,18 @@ for (const person of ["owner", "manager", "dispatcher", "laundry", "rider", "cus
     }
   });
 }
+
+test("staff are taken to their work, never to the shop", async ({ browser }) => {
+  const homes = { owner: "/en/dashboard", manager: "/en/dashboard", dispatcher: "/en/dashboard", laundry: "/en/floor", rider: "/en/no-access" };
+  for (const [person, home] of Object.entries(homes)) {
+    const page = await as(browser, person as Person);
+    for (const path of ["", "/prices", "/order", "/business", "/business/order", "/account", "/track"]) {
+      await page.goto(`/en${path}`);
+      await expect(page, `${person} opening ${path || "home"}`).toHaveURL(new RegExp(`${home}$`));
+    }
+    await expect(page.getByRole("button", { name: en.nav.signOut })).toBeVisible();
+  }
+});
 
 test("a stranger's order is not found, and unknown pages have a 404", async ({ browser, page }) => {
   const customer = await as(browser, "customer");
@@ -81,6 +93,17 @@ test("only the owner changes prices, and booked orders keep theirs", async ({ br
   await owner.getByRole("button", { name: en.settings.undoImage }).click();
   await expect(owner.getByRole("button", { name: en.settings.undoImage })).toHaveCount(0);
 
+  // The delivery charge has its own button and keeps the item prices.
+  const fee = owner.getByLabel(en.settings.feeTitle);
+  const old = await fee.inputValue();
+  await fee.fill("15");
+  await owner.getByRole("button", { name: en.settings.feeSave }).click();
+  await expect(owner.getByText(en.settings.feeSaved)).toBeVisible();
+  await expect(thobe).toHaveValue("10.50");
+  await fee.fill(old);
+  await owner.getByRole("button", { name: en.settings.feeSave }).click();
+  await expect(owner.getByText(en.settings.feeSaved)).toBeVisible();
+  await expect(fee).toHaveValue(old);
   await thobe.fill("9");
   await owner.getByRole("button", { name: en.settings.publish }).click();
   await expect(thobe).toHaveValue("9");
@@ -107,7 +130,7 @@ test("every page fits a 360 px phone in both languages", async ({ browser }) => 
     ["owner", ["/dashboard", "/dashboard/dispatch", "/dashboard/customers", "/dashboard/reports", "/floor", "/dashboard/settings", "/dashboard/settings/places", "/dashboard/settings/staff"]],
   ];
   for (const [person, paths] of visits) {
-    const page = person ? await as(browser, person) : await (await browser.newContext()).newPage();
+    const page = person ? await as(browser, person) : patient(await (await browser.newContext()).newPage());
     const problems: string[] = [];
     page.on("console", (m) => { if (m.type() === "error") problems.push(m.text()); });
     page.on("pageerror", (e) => problems.push(e.message));
